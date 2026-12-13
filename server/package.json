@@ -1,0 +1,40 @@
+{
+  "name": "sports-portal-server",
+  "private": true,
+  "version": "1.0.0",
+  "engines": {
+    "node": "26.x"
+  },
+  "type": "commonjs",
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "db:migrate": "sequelize-cli db:migrate",
+    "db:seed": "sequelize-cli db:seed:all"
+  },
+  "dependencies": {
+    "bcrypt": "6.0.0",
+    "cors": "2.8.6",
+    "dotenv": "17.2.3",
+    "express": "4.22.3",
+    "express-rate-limit": "8.7.6",
+    "helmet": "9.0.0",
+    "jsonwebtoken": "9.0.3",
+    "mysql2": "3.26.6",
+    "sequelize": "6.37.8",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.1",
+    "eslint": "9.39.1",
+    "eslint-plugin-react": "7.37.5",
+    "eslint-plugin-react-hooks": "5.2.0",
+    "globals": "16.5.0",
+    "nodemon": "3.1.10",
+    "prettier": "3.6.2",
+    "sequelize-cli": "6.6.3",
+    "supertest": "7.1.4",
+    "vitest": "4.1.12"
+  }
+}

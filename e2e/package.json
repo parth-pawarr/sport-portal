@@ -1,0 +1,12 @@
+{
+  "name": "sports-portal-e2e",
+  "private": true,
+  "version": "1.0.0",
+  "engines": { "node": "26.x" },
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.57.0"
+  }
+}
