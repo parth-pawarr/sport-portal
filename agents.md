@@ -6,7 +6,7 @@ Instructions for any AI coding agent (or new developer) working on the K.K. Wagh
 
 1. `SPEC.md` is the source of truth for flow, stack, data model, folders and scope.
 2. `DEVELOPMENT_PLAN.md` says which milestone is current and what belongs in it.
-3. `.claude/skills/sports-portal-module/SKILL.md` is the step-by-step recipe for any module.
+3. `skill.md` is the step-by-step recipe for any module.
 
 If a request conflicts with `SPEC.md` or the requirement document, stop and ask. Do not resolve it by guessing.
 
