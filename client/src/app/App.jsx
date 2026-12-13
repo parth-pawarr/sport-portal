@@ -1,19 +1,38 @@
-import { Button } from '../components/ui/Button.jsx';
-import { Card } from '../components/ui/Card.jsx';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider, useAuth } from '../features/auth/AuthContext.jsx';
+import { ProtectedRoute } from '../features/auth/components/ProtectedRoute.jsx';
+import { DashboardPage } from '../features/auth/pages/DashboardPage.jsx';
+import { LoginPage } from '../features/auth/pages/LoginPage.jsx';
+import { RegisterPage } from '../features/auth/pages/RegisterPage.jsx';
+
+const rolePaths = {
+  admin: '/dashboard/admin',
+  coordinator: '/dashboard/coordinator',
+  player: '/dashboard/player',
+  viewer: '/dashboard/viewer',
+};
+
+function DashboardRedirect() {
+  const { user } = useAuth();
+  return <Navigate to={rolePaths[user.role] ?? '/login'} replace />;
+}
 
 export default function App() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-5xl items-center px-6 py-12">
-      <Card className="w-full">
-        <p className="text-sm font-semibold uppercase tracking-widest text-brand-700">
-          K.K. Wagh Institute
-        </p>
-        <h1 className="mt-3 text-3xl font-bold text-ink">Sports Portal</h1>
-        <p className="mt-3 max-w-xl text-slate-600">
-          The shared application foundation is ready.
-        </p>
-        <Button className="mt-6">Get started</Button>
-      </Card>
-    </main>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/dashboard" element={<ProtectedRoute><DashboardRedirect /></ProtectedRoute>} />
+          <Route path="/dashboard/admin" element={<ProtectedRoute roles={['admin']}><DashboardPage /></ProtectedRoute>} />
+          <Route path="/dashboard/coordinator" element={<ProtectedRoute roles={['coordinator']}><DashboardPage /></ProtectedRoute>} />
+          <Route path="/dashboard/player" element={<ProtectedRoute roles={['player']}><DashboardPage /></ProtectedRoute>} />
+          <Route path="/dashboard/viewer" element={<ProtectedRoute roles={['viewer']}><DashboardPage /></ProtectedRoute>} />
+          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }

@@ -1,7 +1,7 @@
 require('dotenv').config();
-const { app } = require('./app');
+const { createApp } = require('./app');
 
 const port = Number(process.env.PORT ?? 3000);
-app.listen(port, () => {
+createApp().listen(port, () => {
   process.stdout.write(`API listening on port ${port}\n`);
 });

@@ -1,9 +1,26 @@
 const express = require('express');
+const cors = require('cors');
+const helmet = require('helmet');
+const { getConfig } = require('./config/env');
 const { errorHandler } = require('./middleware/errorHandler');
+const { createAuthRouter } = require('./modules/auth/routes');
 
-const app = express();
-app.use(express.json());
-app.get('/health', (req, res) => res.json({ status: 'ok' }));
-app.use(errorHandler);
+function createApp(env = process.env) {
+  const config = getConfig(env);
+  if (!config.clientOrigin || config.clientOrigin === '*') {
+    throw new Error('A single client origin is required');
+  }
+  const app = express();
+  app.use(helmet());
+  app.use(cors({
+    origin: (origin, callback) => callback(null, origin === config.clientOrigin),
+    credentials: true,
+  }));
+  app.use(express.json({ limit: '20kb' }));
+  app.get('/health', (req, res) => res.json({ status: 'ok' }));
+  app.use('/api/v1/auth', createAuthRouter());
+  app.use(errorHandler);
+  return app;
+}
 
-module.exports = { app };
+module.exports = { createApp };

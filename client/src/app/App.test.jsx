@@ -9,6 +9,8 @@ describe('application shell', () => {
     const root = createRoot(container);
     await act(async () => root.render(createElement(App)));
     expect(container.textContent).toContain('Sports Portal');
+    expect(container.textContent).toContain('Sign in');
+    expect(container.textContent).toContain('Create an account');
     await act(async () => root.unmount());
   });
 });
