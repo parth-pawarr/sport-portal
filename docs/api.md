@@ -67,21 +67,22 @@ filtered by `sport_id`; list responses include `page`, `limit`, `total`, and
 `items`. Team detail responses include members' name and department for all
 roles. Only Admins and Coordinators also receive member enrollment numbers.
 
-| Method | Endpoint | Access | Purpose |
-| ------ | -------- | ------ | ------- |
-| GET | `/api/v1/teams` | Any logged-in user | Search, filter and paginate teams |
-| GET | `/api/v1/teams/:id` | Any logged-in user | Read a team and its role-filtered member list |
-| POST | `/api/v1/teams` | Admin | Create a team |
-| PATCH | `/api/v1/teams/:id` | Admin | Update a team's name or sport (sport is locked while members exist) |
-| DELETE | `/api/v1/teams/:id` | Admin | Delete a team and its memberships atomically |
-| POST | `/api/v1/teams/:id/members` | Admin | Add an active player profile to a team |
-| DELETE | `/api/v1/teams/:id/members/:playerId` | Admin | Remove a member and clear captain if needed |
-| PATCH | `/api/v1/teams/:id/captain` | Admin | Set a current member as captain |
-| GET | `/api/v1/players/me/teams` | Player | List the signed-in player's teams |
+| Method | Endpoint                              | Access             | Purpose                                                             |
+| ------ | ------------------------------------- | ------------------ | ------------------------------------------------------------------- |
+| GET    | `/api/v1/teams`                       | Any logged-in user | Search, filter and paginate teams                                   |
+| GET    | `/api/v1/teams/:id`                   | Any logged-in user | Read a team and its role-filtered member list                       |
+| POST   | `/api/v1/teams`                       | Admin              | Create a team                                                       |
+| PATCH  | `/api/v1/teams/:id`                   | Admin              | Update a team's name or sport (sport is locked while members exist) |
+| DELETE | `/api/v1/teams/:id`                   | Admin              | Delete a team and its memberships atomically                        |
+| POST   | `/api/v1/teams/:id/members`           | Admin              | Add an active player profile to a team                              |
+| DELETE | `/api/v1/teams/:id/members/:playerId` | Admin              | Remove a member and clear captain if needed                         |
+| PATCH  | `/api/v1/teams/:id/captain`           | Admin              | Set a current member as captain                                     |
+| GET    | `/api/v1/players/me/teams`            | Player             | List the signed-in player's teams                                   |
 
 Team names are unique within each sport. A player can belong to only one team
 per sport; duplicate assignments return `409 PLAYER_ALREADY_IN_TEAM`. The
 database also enforces the team/sport match on each membership.
+
 ## Venues
 
 All venue routes require a bearer token. List requests accept `page` (default
@@ -97,5 +98,31 @@ All venue routes require a bearer token. List requests accept `page` (default
 | DELETE | `/api/v1/venues/:id` | Admin              | Delete a venue             |
 
 Venue names are unique and limited to 100 characters. `location` is limited
-to 200 characters and `notes` to 500. When tournament venue links are added,
-their foreign key must restrict deletion of venues in use.
+to 200 characters and `notes` to 500. A venue in use by a tournament cannot
+be deleted because the foreign key restricts deletion.
+
+## Tournaments
+
+All tournament routes require a bearer token. Admins and Coordinators can see
+all statuses. Players and Viewers only see `published`, `ongoing`, and
+`completed` tournaments. Lists accept `page`, `limit`, `sport_id`, `status`,
+`format`, and `search`.
+
+| Method | Endpoint                                        | Access             | Purpose                                                         |
+| ------ | ----------------------------------------------- | ------------------ | --------------------------------------------------------------- |
+| GET    | `/api/v1/tournaments/rule-defaults?sportId=:id` | Any logged-in user | Load editable rules for the sport's scoring type                |
+| GET    | `/api/v1/tournaments`                           | Any logged-in user | Search, filter, and paginate visible tournaments                |
+| GET    | `/api/v1/tournaments/:id`                       | Any logged-in user | Read tournament, teams, and venues subject to status visibility |
+| POST   | `/api/v1/tournaments`                           | Admin, Coordinator | Create a draft; `created_by` is taken from the token            |
+| PATCH  | `/api/v1/tournaments/:id`                       | Admin, Coordinator | Update; rules, format, and sport are draft-only                 |
+| DELETE | `/api/v1/tournaments/:id`                       | Admin              | Delete a draft tournament                                       |
+| POST   | `/api/v1/tournaments/:id/teams`                 | Admin, Coordinator | Add a same-sport team to a draft, optionally with a seed        |
+| DELETE | `/api/v1/tournaments/:id/teams/:teamId`         | Admin, Coordinator | Remove a team from a draft                                      |
+| PUT    | `/api/v1/tournaments/:id/venues`                | Admin, Coordinator | Replace venue assignments on a draft or published tournament    |
+| POST   | `/api/v1/tournaments/:id/publish`               | Admin, Coordinator | Publish when teams, venues, dates, and required rules are ready |
+
+Publishing failures use `409 TOURNAMENT_NOT_READY` with a `fields.missing`
+array identifying each unmet requirement. Drafts are hidden from Players and
+Viewers. The proposal defaults are stored in each tournament's editable JSON
+rules object; undecided match durations, cricket overs, and kabaddi match
+lengths are left null and must be set before publication.
