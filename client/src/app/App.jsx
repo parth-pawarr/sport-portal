@@ -4,6 +4,9 @@ import { ProtectedRoute } from '../features/auth/components/ProtectedRoute.jsx';
 import { DashboardPage } from '../features/auth/pages/DashboardPage.jsx';
 import { LoginPage } from '../features/auth/pages/LoginPage.jsx';
 import { RegisterPage } from '../features/auth/pages/RegisterPage.jsx';
+import { PlayerProfilePage } from '../features/players/pages/PlayerProfilePage.jsx';
+import { PlayersListPage } from '../features/players/pages/PlayersListPage.jsx';
+import { PlayerDetailPage } from '../features/players/pages/PlayerDetailPage.jsx';
 
 const rolePaths = {
   admin: '/dashboard/admin',
@@ -24,11 +27,70 @@ export default function App() {
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
-          <Route path="/dashboard" element={<ProtectedRoute><DashboardRedirect /></ProtectedRoute>} />
-          <Route path="/dashboard/admin" element={<ProtectedRoute roles={['admin']}><DashboardPage /></ProtectedRoute>} />
-          <Route path="/dashboard/coordinator" element={<ProtectedRoute roles={['coordinator']}><DashboardPage /></ProtectedRoute>} />
-          <Route path="/dashboard/player" element={<ProtectedRoute roles={['player']}><DashboardPage /></ProtectedRoute>} />
-          <Route path="/dashboard/viewer" element={<ProtectedRoute roles={['viewer']}><DashboardPage /></ProtectedRoute>} />
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <DashboardRedirect />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/admin"
+            element={
+              <ProtectedRoute roles={['admin']}>
+                <DashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/coordinator"
+            element={
+              <ProtectedRoute roles={['coordinator']}>
+                <DashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/player"
+            element={
+              <ProtectedRoute roles={['player']}>
+                <DashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/viewer"
+            element={
+              <ProtectedRoute roles={['viewer']}>
+                <DashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/players/me"
+            element={
+              <ProtectedRoute roles={['player']}>
+                <PlayerProfilePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/players"
+            element={
+              <ProtectedRoute roles={['admin', 'coordinator']}>
+                <PlayersListPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/players/:id"
+            element={
+              <ProtectedRoute roles={['admin', 'coordinator', 'player']}>
+                <PlayerDetailPage />
+              </ProtectedRoute>
+            }
+          />
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
