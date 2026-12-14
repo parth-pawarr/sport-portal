@@ -7,6 +7,7 @@ import { getMyProfile, isMyProfileMissing } from '../../players/api.js';
 import { getMySports } from '../../sports/api.js';
 import { getApiError } from '../../../lib/http.js';
 import { Button } from '../../../components/ui/Button.jsx';
+import { MyTeamsSection } from '../../teams/components/MyTeamsSection.jsx';
 
 const roleTitles = {
   admin: 'Admin home',
@@ -86,6 +87,7 @@ export function DashboardPage() {
               {profile.name} · {profile.enrollment_no} · {profile.department} ·
               Year {profile.year}
             </p>
+            <MyTeamsSection />
             <Link
               className="mt-2 inline-block text-sm font-semibold text-brand-700 underline"
               to="/players/me"

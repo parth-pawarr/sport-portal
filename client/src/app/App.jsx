@@ -8,6 +8,8 @@ import { PlayerProfilePage } from '../features/players/pages/PlayerProfilePage.j
 import { PlayersListPage } from '../features/players/pages/PlayersListPage.jsx';
 import { PlayerDetailPage } from '../features/players/pages/PlayerDetailPage.jsx';
 import { SportsPage } from '../features/sports/pages/SportsPage.jsx';
+import { TeamsPage } from '../features/teams/pages/TeamsPage.jsx';
+import { TeamDetailPage } from '../features/teams/pages/TeamDetailPage.jsx';
 import { VenuesPage } from '../features/venues/pages/VenuesPage.jsx';
 
 const rolePaths = {
@@ -98,6 +100,26 @@ export default function App() {
             element={
               <ProtectedRoute roles={['admin']}>
                 <SportsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/teams"
+            element={
+              <ProtectedRoute
+                roles={['admin', 'coordinator', 'player', 'viewer']}
+              >
+                <TeamsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/teams/:id"
+            element={
+              <ProtectedRoute
+                roles={['admin', 'coordinator', 'player', 'viewer']}
+              >
+                <TeamDetailPage />
               </ProtectedRoute>
             }
           />

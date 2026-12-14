@@ -6,6 +6,7 @@ const controller = require('./controller');
 const {
   idSchema,
   listSchema,
+  myTeamsSchema,
   ownProfileSchema,
   ownSportsSchema,
   profileSchema,
@@ -28,6 +29,12 @@ function createPlayersRouter() {
     requireRole('player'),
     validate(profileSchema),
     controller.saveOwn,
+  );
+  router.get(
+    '/me/teams',
+    requireRole('player'),
+    validate(myTeamsSchema),
+    controller.myTeams,
   );
   router.get(
     '/me/sports',
