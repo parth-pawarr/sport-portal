@@ -11,6 +11,9 @@ import { SportsPage } from '../features/sports/pages/SportsPage.jsx';
 import { TeamsPage } from '../features/teams/pages/TeamsPage.jsx';
 import { TeamDetailPage } from '../features/teams/pages/TeamDetailPage.jsx';
 import { VenuesPage } from '../features/venues/pages/VenuesPage.jsx';
+import { TournamentsPage } from '../features/tournaments/pages/TournamentsPage.jsx';
+import { TournamentFormPage } from '../features/tournaments/pages/TournamentFormPage.jsx';
+import { TournamentDetailPage } from '../features/tournaments/pages/TournamentDetailPage.jsx';
 
 const rolePaths = {
   admin: '/dashboard/admin',
@@ -130,6 +133,42 @@ export default function App() {
                 roles={['admin', 'coordinator', 'player', 'viewer']}
               >
                 <VenuesPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/tournaments"
+            element={
+              <ProtectedRoute
+                roles={['admin', 'coordinator', 'player', 'viewer']}
+              >
+                <TournamentsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/tournaments/new"
+            element={
+              <ProtectedRoute roles={['admin', 'coordinator']}>
+                <TournamentFormPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/tournaments/:id/edit"
+            element={
+              <ProtectedRoute roles={['admin', 'coordinator']}>
+                <TournamentFormPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/tournaments/:id"
+            element={
+              <ProtectedRoute
+                roles={['admin', 'coordinator', 'player', 'viewer']}
+              >
+                <TournamentDetailPage />
               </ProtectedRoute>
             }
           />

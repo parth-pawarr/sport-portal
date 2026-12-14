@@ -15,20 +15,24 @@ const moduleLinks = {
     { label: 'Sports', path: '/sports' },
     { label: 'Teams', path: '/teams' },
     { label: 'Venues', path: '/venues' },
+    { label: 'Tournaments', path: '/tournaments' },
   ],
   coordinator: [
     { label: 'Players', path: '/players' },
     { label: 'Teams', path: '/teams' },
     { label: 'Venues', path: '/venues' },
+    { label: 'Tournaments', path: '/tournaments' },
   ],
   player: [
     { label: 'My profile', path: '/players/me' },
     { label: 'Teams', path: '/teams' },
     { label: 'Venues', path: '/venues' },
+    { label: 'Tournaments', path: '/tournaments' },
   ],
   viewer: [
     { label: 'Teams', path: '/teams' },
     { label: 'Venues', path: '/venues' },
+    { label: 'Tournaments', path: '/tournaments' },
   ],
 };
 
