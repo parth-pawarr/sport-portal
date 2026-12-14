@@ -59,3 +59,21 @@ or `kabaddi`.
 
 Player preferences are replaced atomically. Unknown or inactive sport IDs are
 rejected. Categories are deactivated instead of deleted.
+
+## Venues
+
+All venue routes require a bearer token. List requests accept `page` (default
+1), `limit` (default 20, maximum 100), `search` (venue name), and `type`
+(`ground` or `court`).
+
+| Method | Endpoint             | Access             | Purpose                    |
+| ------ | -------------------- | ------------------ | -------------------------- |
+| GET    | `/api/v1/venues`     | Any logged-in user | Search and paginate venues |
+| GET    | `/api/v1/venues/:id` | Any logged-in user | Read venue details         |
+| POST   | `/api/v1/venues`     | Admin, Coordinator | Create a venue             |
+| PATCH  | `/api/v1/venues/:id` | Admin, Coordinator | Update venue details       |
+| DELETE | `/api/v1/venues/:id` | Admin              | Delete a venue             |
+
+Venue names are unique and limited to 100 characters. `location` is limited
+to 200 characters and `notes` to 500. When tournament venue links are added,
+their foreign key must restrict deletion of venues in use.
