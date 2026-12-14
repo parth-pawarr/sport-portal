@@ -1,16 +1,15 @@
-# API baseline
+# API
 
-The REST API will use the `/api/v1` prefix and the error shape defined in
-`spec.md`. The Phase 0 server shell exposes `GET /health`, returning
-`{ "status": "ok" }`; feature endpoints are added in later phases.
+The REST API uses the `/api/v1` prefix and error shape defined in `spec.md`.
+`GET /health` returns `{ "status": "ok" }`.
 
 ## Authentication
 
-| Method | Endpoint | Access | Purpose |
-| --- | --- | --- | --- |
-| POST | `/api/v1/auth/register` | Public | Create a player account; submitted roles are ignored |
-| POST | `/api/v1/auth/login` | Public, rate-limited | Return an eight-hour bearer token |
-| GET | `/api/v1/auth/me` | Bearer token, any active role | Return the signed-in user's public fields |
+| Method | Endpoint                | Access                        | Purpose                                              |
+| ------ | ----------------------- | ----------------------------- | ---------------------------------------------------- |
+| POST   | `/api/v1/auth/register` | Public                        | Create a player account; submitted roles are ignored |
+| POST   | `/api/v1/auth/login`    | Public, rate-limited          | Return an eight-hour bearer token                    |
+| GET    | `/api/v1/auth/me`       | Bearer token, any active role | Return the signed-in user's public fields            |
 
 Registration accepts `name`, `email`, and `password`. Login accepts `email`
 and `password`. Login failures use the same `401 INVALID_CREDENTIALS` response
@@ -18,3 +17,25 @@ for an unknown email and an incorrect password. Duplicate registration returns
 `409 EMAIL_TAKEN`. Responses never include `password_hash`.
 Login permits five attempts per IP in a 15-minute window, then returns
 `429 LOGIN_RATE_LIMITED`.
+
+## Players
+
+All player routes require a bearer token. Only an Admin or Coordinator can
+list profiles. A player may read only their own profile. Phone and email are
+returned only to the profile owner, Admins, and Coordinators.
+
+| Method | Endpoint                     | Access                    | Purpose                                                                        |
+| ------ | ---------------------------- | ------------------------- | ------------------------------------------------------------------------------ |
+| GET    | `/api/v1/players/me`         | Player                    | Read own profile; an incomplete profile returns `404 PLAYER_PROFILE_NOT_FOUND` |
+| PUT    | `/api/v1/players/me`         | Player                    | Create or update own profile                                                   |
+| GET    | `/api/v1/players`            | Admin, Coordinator        | Search and paginate profiles (`page`, `limit`, `search`)                       |
+| GET    | `/api/v1/players/:id`        | Admin, Coordinator, owner | Read a profile                                                                 |
+| PATCH  | `/api/v1/players/:id`        | Admin                     | Correct profile details                                                        |
+| PATCH  | `/api/v1/players/:id/status` | Admin                     | Set account status to `active` or `inactive`                                   |
+
+Profile data requires `enrollment_no` (unique, up to 30 characters),
+`department` (up to 100 characters), `year` (integer 1–6), and `phone`
+(10–15 digits with an optional leading `+`). Search matches name, enrollment
+number, and department. Pagination defaults to 20 rows and caps at 100.
+Inactive accounts receive the same login failure response as invalid
+credentials.
