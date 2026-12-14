@@ -10,6 +10,7 @@ import { PlayerDetailPage } from '../features/players/pages/PlayerDetailPage.jsx
 import { SportsPage } from '../features/sports/pages/SportsPage.jsx';
 import { TeamsPage } from '../features/teams/pages/TeamsPage.jsx';
 import { TeamDetailPage } from '../features/teams/pages/TeamDetailPage.jsx';
+import { VenuesPage } from '../features/venues/pages/VenuesPage.jsx';
 
 const rolePaths = {
   admin: '/dashboard/admin',
@@ -119,6 +120,16 @@ export default function App() {
                 roles={['admin', 'coordinator', 'player', 'viewer']}
               >
                 <TeamDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/venues"
+            element={
+              <ProtectedRoute
+                roles={['admin', 'coordinator', 'player', 'viewer']}
+              >
+                <VenuesPage />
               </ProtectedRoute>
             }
           />
