@@ -13,6 +13,18 @@ const saveOwn = asyncRoute(async (req, res) => {
   res.status(result.created ? 201 : 200).json({ player: result.player });
 });
 
+const getOwnSports = asyncRoute(async (req, res) => {
+  res.json({ sports: await service.getOwnSports(req.user.id) });
+});
+
+const replaceOwnSports = asyncRoute(async (req, res) => {
+  const sports = await service.replaceOwnSports(
+    req.user.id,
+    req.validated.body.sport_ids,
+  );
+  res.json({ sports });
+});
+
 const list = asyncRoute(async (req, res) => {
   res.json(await service.list(req.validated.query));
 });
@@ -51,4 +63,13 @@ const setStatus = asyncRoute(async (req, res) => {
   });
 });
 
-module.exports = { getById, getOwn, list, saveOwn, setStatus, updateById };
+module.exports = {
+  getById,
+  getOwn,
+  getOwnSports,
+  list,
+  replaceOwnSports,
+  saveOwn,
+  setStatus,
+  updateById,
+};

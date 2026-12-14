@@ -21,6 +21,23 @@ const profileSchema = z.object({
   params: z.object({}),
   query: z.object({}),
 });
+const ownSportsSchema = z.object({
+  body: z.object({}),
+  params: z.object({}),
+  query: z.object({}),
+});
+const replaceSportsSchema = z.object({
+  body: z.object({
+    sport_ids: z
+      .array(z.coerce.number().int().positive())
+      .refine(
+        (ids) => new Set(ids).size === ids.length,
+        'Sport ids must be unique',
+      ),
+  }),
+  params: z.object({}),
+  query: z.object({}),
+});
 const ownProfileSchema = z.object({
   body: z.object({}),
   params: z.object({}),
@@ -55,7 +72,9 @@ module.exports = {
   idSchema,
   listSchema,
   ownProfileSchema,
+  ownSportsSchema,
   profileSchema,
+  replaceSportsSchema,
   statusSchema,
   updateSchema,
 };

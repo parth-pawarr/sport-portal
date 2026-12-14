@@ -12,9 +12,12 @@ vi.mock('../api.js', () => ({
   saveMyProfile: vi.fn(),
 }));
 vi.mock('../../../lib/http.js', () => ({
-  getApiError: (error) => error.response?.data?.error ?? { message: 'Network unavailable' },
+  getApiError: (error) =>
+    error.response?.data?.error ?? { message: 'Network unavailable' },
 }));
-vi.mock('../../auth/components/RoleNavigation.jsx', () => ({ RoleNavigation: () => null }));
+vi.mock('../../auth/components/RoleNavigation.jsx', () => ({
+  RoleNavigation: () => null,
+}));
 vi.mock('../components/PlayerForm.jsx', () => ({
   PlayerForm: ({ submitLabel }) => <form aria-label={submitLabel} />,
 }));
@@ -44,27 +47,47 @@ describe('player profile page load states', () => {
     getMyProfile.mockRejectedValueOnce({
       response: {
         status: 404,
-        data: { error: { code: 'PLAYER_PROFILE_NOT_FOUND', message: 'Complete your profile.' } },
+        data: {
+          error: {
+            code: 'PLAYER_PROFILE_NOT_FOUND',
+            message: 'Complete your profile.',
+          },
+        },
       },
     });
     await renderPage();
 
-    expect(container.querySelector('form[aria-label="Create profile"]')).toBeTruthy();
-    expect(container.textContent).toContain('Complete your profile to get started.');
+    expect(
+      container.querySelector('form[aria-label="Create profile"]'),
+    ).toBeTruthy();
+    expect(container.textContent).toContain(
+      'Complete your profile to get started.',
+    );
   });
 
   it('shows retry without the create form for other failures', async () => {
-    const failure = { response: { status: 500, data: { error: { message: 'Server unavailable' } } } };
+    const failure = {
+      response: {
+        status: 500,
+        data: { error: { message: 'Server unavailable' } },
+      },
+    };
     getMyProfile.mockRejectedValueOnce(failure).mockRejectedValueOnce(failure);
     await renderPage();
 
-    expect(container.querySelector('[role="alert"]')?.textContent).toBe('Server unavailable');
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe(
+      'Server unavailable',
+    );
     expect(container.querySelector('form')).toBeNull();
     const retry = container.querySelector('button');
-    await act(async () => retry.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    await act(async () =>
+      retry.dispatchEvent(new MouseEvent('click', { bubbles: true })),
+    );
     await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
     expect(getMyProfile).toHaveBeenCalledTimes(2);
-    expect(container.querySelector('[role="alert"]')?.textContent).toBe('Server unavailable');
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe(
+      'Server unavailable',
+    );
     expect(container.querySelector('form')).toBeNull();
   });
 });
