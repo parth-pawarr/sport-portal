@@ -39,3 +39,23 @@ Profile data requires `enrollment_no` (unique, up to 30 characters),
 number, and department. Pagination defaults to 20 rows and caps at 100.
 Inactive accounts receive the same login failure response as invalid
 credentials.
+
+## Sports
+
+All sports routes require a bearer token. `GET /api/v1/sports` returns active
+sports by default. Admins may pass `include_inactive=true` to include inactive
+categories; other roles receive `403 FORBIDDEN` for that parameter. New sports
+must use one of the four scoring types: `cricket`, `football`, `volleyball`,
+or `kabaddi`.
+
+| Method | Endpoint                    | Access             | Purpose                                                           |
+| ------ | --------------------------- | ------------------ | ----------------------------------------------------------------- |
+| GET    | `/api/v1/sports`            | Any logged-in user | List active sports, or all for Admin with `include_inactive=true` |
+| POST   | `/api/v1/sports`            | Admin              | Create a sport category                                           |
+| PATCH  | `/api/v1/sports/:id`        | Admin              | Update name, scoring type or description                          |
+| PATCH  | `/api/v1/sports/:id/active` | Admin              | Activate or deactivate a category                                 |
+| GET    | `/api/v1/players/me/sports` | Player             | Read own sport preferences                                        |
+| PUT    | `/api/v1/players/me/sports` | Player             | Replace own preferences with active sport IDs                     |
+
+Player preferences are replaced atomically. Unknown or inactive sport IDs are
+rejected. Categories are deactivated instead of deleted.

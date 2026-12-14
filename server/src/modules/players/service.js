@@ -1,5 +1,11 @@
 const { Op, UniqueConstraintError } = require('sequelize');
-const { Player, User, sequelize } = require('../../db/models');
+const {
+  Player,
+  PlayerSport,
+  Sport,
+  User,
+  sequelize,
+} = require('../../db/models');
 const { AppError } = require('../../middleware/AppError');
 
 const duplicate = () =>
@@ -38,6 +44,72 @@ async function getOwn(userId, transaction) {
     );
   }
   return player;
+}
+
+async function getOwnSports(userId, transaction) {
+  const player = await Player.findOne({
+    where: { user_id: userId },
+    transaction,
+  });
+  if (!player) {
+    throw new AppError(
+      404,
+      'PLAYER_PROFILE_NOT_FOUND',
+      'Player profile not found. Complete your profile.',
+    );
+  }
+  const preferences = await PlayerSport.findAll({
+    where: { player_id: player.id },
+    attributes: ['sport_id'],
+    transaction,
+  });
+  if (!preferences.length) return [];
+  return Sport.findAll({
+    where: { id: preferences.map((row) => row.sport_id) },
+    order: [['name', 'ASC']],
+    transaction,
+  });
+}
+
+async function replaceOwnSports(userId, sportIds) {
+  return sequelize.transaction(async (transaction) => {
+    const player = await Player.findOne({
+      where: { user_id: userId },
+      transaction,
+    });
+    if (!player) {
+      throw new AppError(
+        404,
+        'PLAYER_PROFILE_NOT_FOUND',
+        'Player profile not found. Complete your profile.',
+      );
+    }
+    const sports = sportIds.length
+      ? await Sport.findAll({
+          where: { id: sportIds, active: true },
+          transaction,
+          lock: transaction.LOCK.UPDATE,
+        })
+      : [];
+    if (sports.length !== sportIds.length) {
+      throw new AppError(
+        400,
+        'INVALID_SPORT_PREFERENCES',
+        'Only existing active sports can be selected',
+      );
+    }
+    await PlayerSport.destroy({ where: { player_id: player.id }, transaction });
+    if (sportIds.length) {
+      await PlayerSport.bulkCreate(
+        sportIds.map((sport_id) => ({
+          player_id: player.id,
+          sport_id,
+        })),
+        { transaction },
+      );
+    }
+    return getOwnSports(userId, transaction);
+  });
 }
 
 async function saveOwn(userId, values) {
@@ -111,4 +183,13 @@ async function setStatus(id, status) {
   return { ...present(player), status };
 }
 
-module.exports = { getById, getOwn, list, saveOwn, setStatus, updateById };
+module.exports = {
+  getById,
+  getOwn,
+  getOwnSports,
+  list,
+  replaceOwnSports,
+  saveOwn,
+  setStatus,
+  updateById,
+};

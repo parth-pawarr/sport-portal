@@ -10,7 +10,10 @@ const roleLinks = {
 };
 
 const moduleLinks = {
-  admin: [{ label: 'Players', path: '/players' }],
+  admin: [
+    { label: 'Players', path: '/players' },
+    { label: 'Sports', path: '/sports' },
+  ],
   coordinator: [{ label: 'Players', path: '/players' }],
   player: [{ label: 'My profile', path: '/players/me' }],
 };

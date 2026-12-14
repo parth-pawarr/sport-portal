@@ -7,7 +7,9 @@ const {
   idSchema,
   listSchema,
   ownProfileSchema,
+  ownSportsSchema,
   profileSchema,
+  replaceSportsSchema,
   statusSchema,
   updateSchema,
 } = require('./schema');
@@ -26,6 +28,18 @@ function createPlayersRouter() {
     requireRole('player'),
     validate(profileSchema),
     controller.saveOwn,
+  );
+  router.get(
+    '/me/sports',
+    requireRole('player'),
+    validate(ownSportsSchema),
+    controller.getOwnSports,
+  );
+  router.put(
+    '/me/sports',
+    requireRole('player'),
+    validate(replaceSportsSchema),
+    controller.replaceOwnSports,
   );
   router.get(
     '/',
