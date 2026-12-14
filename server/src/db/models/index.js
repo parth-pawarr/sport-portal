@@ -3,12 +3,14 @@ const { defineUser } = require('./user');
 const { definePlayer } = require('./player');
 const { defineSport } = require('./sport');
 const { definePlayerSport } = require('./playerSport');
+const { defineVenue } = require('./venue');
 
 const sequelize = createDatabase();
 const User = defineUser(sequelize);
 const Player = definePlayer(sequelize);
 const Sport = defineSport(sequelize);
 const PlayerSport = definePlayerSport(sequelize);
+const Venue = defineVenue(sequelize);
 User.hasOne(Player, { foreignKey: 'user_id', as: 'player' });
 Player.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
 Player.belongsToMany(Sport, {
@@ -24,4 +26,4 @@ Sport.belongsToMany(Player, {
   as: 'players',
 });
 
-module.exports = { sequelize, User, Player, Sport, PlayerSport };
+module.exports = { sequelize, User, Player, Sport, PlayerSport, Venue };
