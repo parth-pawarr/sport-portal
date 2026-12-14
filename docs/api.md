@@ -59,3 +59,26 @@ or `kabaddi`.
 
 Player preferences are replaced atomically. Unknown or inactive sport IDs are
 rejected. Categories are deactivated instead of deleted.
+
+## Teams
+
+All team routes require a bearer token. Teams can be searched by name and
+filtered by `sport_id`; list responses include `page`, `limit`, `total`, and
+`items`. Team detail responses include members' name and department for all
+roles. Only Admins and Coordinators also receive member enrollment numbers.
+
+| Method | Endpoint | Access | Purpose |
+| ------ | -------- | ------ | ------- |
+| GET | `/api/v1/teams` | Any logged-in user | Search, filter and paginate teams |
+| GET | `/api/v1/teams/:id` | Any logged-in user | Read a team and its role-filtered member list |
+| POST | `/api/v1/teams` | Admin | Create a team |
+| PATCH | `/api/v1/teams/:id` | Admin | Update a team's name or sport (sport is locked while members exist) |
+| DELETE | `/api/v1/teams/:id` | Admin | Delete a team and its memberships atomically |
+| POST | `/api/v1/teams/:id/members` | Admin | Add an active player profile to a team |
+| DELETE | `/api/v1/teams/:id/members/:playerId` | Admin | Remove a member and clear captain if needed |
+| PATCH | `/api/v1/teams/:id/captain` | Admin | Set a current member as captain |
+| GET | `/api/v1/players/me/teams` | Player | List the signed-in player's teams |
+
+Team names are unique within each sport. A player can belong to only one team
+per sport; duplicate assignments return `409 PLAYER_ALREADY_IN_TEAM`. The
+database also enforces the team/sport match on each membership.

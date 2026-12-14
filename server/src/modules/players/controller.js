@@ -1,5 +1,6 @@
 const { AppError } = require('../../middleware/AppError');
 const service = require('./service');
+const teamService = require('../teams/service');
 
 const asyncRoute = (handler) => (req, res, next) =>
   Promise.resolve(handler(req, res)).catch(next);
@@ -23,6 +24,10 @@ const replaceOwnSports = asyncRoute(async (req, res) => {
     req.validated.body.sport_ids,
   );
   res.json({ sports });
+});
+
+const myTeams = asyncRoute(async (req, res) => {
+  res.json({ teams: await teamService.getMyTeams(req.user.id) });
 });
 
 const list = asyncRoute(async (req, res) => {
@@ -67,6 +72,7 @@ module.exports = {
   getById,
   getOwn,
   getOwnSports,
+  myTeams,
   list,
   replaceOwnSports,
   saveOwn,

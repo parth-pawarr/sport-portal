@@ -13,9 +13,17 @@ const moduleLinks = {
   admin: [
     { label: 'Players', path: '/players' },
     { label: 'Sports', path: '/sports' },
+    { label: 'Teams', path: '/teams' },
   ],
-  coordinator: [{ label: 'Players', path: '/players' }],
-  player: [{ label: 'My profile', path: '/players/me' }],
+  coordinator: [
+    { label: 'Players', path: '/players' },
+    { label: 'Teams', path: '/teams' },
+  ],
+  player: [
+    { label: 'My profile', path: '/players/me' },
+    { label: 'Teams', path: '/teams' },
+  ],
+  viewer: [{ label: 'Teams', path: '/teams' }],
 };
 
 export function RoleNavigation() {

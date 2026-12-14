@@ -6,6 +6,7 @@ const { errorHandler } = require('./middleware/errorHandler');
 const { createAuthRouter } = require('./modules/auth/routes');
 const { createPlayersRouter } = require('./modules/players/routes');
 const { createSportsRouter } = require('./modules/sports/routes');
+const { createTeamsRouter } = require('./modules/teams/routes');
 
 function createApp(env = process.env) {
   const config = getConfig(env);
@@ -26,6 +27,7 @@ function createApp(env = process.env) {
   app.use('/api/v1/auth', createAuthRouter());
   app.use('/api/v1/players', createPlayersRouter());
   app.use('/api/v1/sports', createSportsRouter());
+  app.use('/api/v1/teams', createTeamsRouter());
   app.use(errorHandler);
   return app;
 }

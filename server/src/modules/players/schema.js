@@ -43,6 +43,11 @@ const ownProfileSchema = z.object({
   params: z.object({}),
   query: z.object({}),
 });
+const myTeamsSchema = z.object({
+  body: z.object({}),
+  params: z.object({}),
+  query: z.object({}),
+});
 const idSchema = z.object({
   body: z.object({}),
   params: z.object({ id: z.coerce.number().int().positive() }),
@@ -71,6 +76,7 @@ const listSchema = z.object({
 module.exports = {
   idSchema,
   listSchema,
+  myTeamsSchema,
   ownProfileSchema,
   ownSportsSchema,
   profileSchema,
