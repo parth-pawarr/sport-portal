@@ -4,6 +4,7 @@ const helmet = require('helmet');
 const { getConfig } = require('./config/env');
 const { errorHandler } = require('./middleware/errorHandler');
 const { createAuthRouter } = require('./modules/auth/routes');
+const { createPlayersRouter } = require('./modules/players/routes');
 
 function createApp(env = process.env) {
   const config = getConfig(env);
@@ -12,13 +13,17 @@ function createApp(env = process.env) {
   }
   const app = express();
   app.use(helmet());
-  app.use(cors({
-    origin: (origin, callback) => callback(null, origin === config.clientOrigin),
-    credentials: true,
-  }));
+  app.use(
+    cors({
+      origin: (origin, callback) =>
+        callback(null, origin === config.clientOrigin),
+      credentials: true,
+    }),
+  );
   app.use(express.json({ limit: '20kb' }));
   app.get('/health', (req, res) => res.json({ status: 'ok' }));
   app.use('/api/v1/auth', createAuthRouter());
+  app.use('/api/v1/players', createPlayersRouter());
   app.use(errorHandler);
   return app;
 }

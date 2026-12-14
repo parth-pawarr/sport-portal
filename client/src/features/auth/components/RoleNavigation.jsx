@@ -9,18 +9,41 @@ const roleLinks = {
   viewer: { label: 'Viewer home', path: '/dashboard/viewer' },
 };
 
+const moduleLinks = {
+  admin: [{ label: 'Players', path: '/players' }],
+  coordinator: [{ label: 'Players', path: '/players' }],
+  player: [{ label: 'My profile', path: '/players/me' }],
+};
+
 export function RoleNavigation() {
   const { user, logout } = useAuth();
   const link = roleLinks[user.role];
 
   return (
-    <nav aria-label="Main navigation" className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
-      <Link className="font-semibold text-brand-700 hover:text-brand-600" to={link.path}>
+    <nav
+      aria-label="Main navigation"
+      className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4"
+    >
+      <Link
+        className="font-semibold text-brand-700 hover:text-brand-600"
+        to={link.path}
+      >
         {link.label}
       </Link>
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
+        {moduleLinks[user.role]?.map((item) => (
+          <Link
+            key={item.path}
+            className="text-sm text-brand-700 underline"
+            to={item.path}
+          >
+            {item.label}
+          </Link>
+        ))}
         <span className="text-sm capitalize text-slate-600">{user.role}</span>
-        <Button variant="secondary" onClick={logout}>Sign out</Button>
+        <Button variant="secondary" onClick={logout}>
+          Sign out
+        </Button>
       </div>
     </nav>
   );
