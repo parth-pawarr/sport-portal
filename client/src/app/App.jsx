@@ -14,6 +14,12 @@ import { VenuesPage } from '../features/venues/pages/VenuesPage.jsx';
 import { TournamentsPage } from '../features/tournaments/pages/TournamentsPage.jsx';
 import { TournamentFormPage } from '../features/tournaments/pages/TournamentFormPage.jsx';
 import { TournamentDetailPage } from '../features/tournaments/pages/TournamentDetailPage.jsx';
+import { PublicLayout } from '../features/public/PublicLayout.jsx';
+import { PublicHomePage } from '../features/public/PublicHomePage.jsx';
+import { PublicTournamentsPage } from '../features/public/PublicTournamentsPage.jsx';
+import { PublicTournamentDetailPage } from '../features/public/PublicTournamentDetailPage.jsx';
+import { PublicTeamDetailPage } from '../features/public/PublicTeamDetailPage.jsx';
+import { PublicVenuesPage } from '../features/public/PublicVenuesPage.jsx';
 
 const rolePaths = {
   admin: '/dashboard/admin',
@@ -32,6 +38,13 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
+          <Route element={<PublicLayout />}>
+            <Route path="/" element={<PublicHomePage />} />
+            <Route path="/tournaments" element={<PublicTournamentsPage />} />
+            <Route path="/tournaments/:id" element={<PublicTournamentDetailPage />} />
+            <Route path="/teams/:id" element={<PublicTeamDetailPage />} />
+            <Route path="/venues" element={<PublicVenuesPage />} />
+          </Route>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route
@@ -172,8 +185,7 @@ export default function App() {
               </ProtectedRoute>
             }
           />
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
-          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

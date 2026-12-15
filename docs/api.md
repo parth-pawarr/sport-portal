@@ -3,6 +3,21 @@
 The REST API uses the `/api/v1` prefix and error shape defined in `spec.md`.
 `GET /health` returns `{ "status": "ok" }`.
 
+## Public pages
+
+These read routes require no token and have a stricter limit of 60 requests per
+IP per 15 minutes. Every response uses a public field whitelist.
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | `/api/v1/public/tournaments` | List published, ongoing and completed tournaments; filter by `sport` (name), `sport_id`, `status` and `search`; paginate with `page` and `limit` (maximum 50) |
+| GET | `/api/v1/public/tournaments/:id` | Read a visible tournament, venue names, entered team names and ids for team links, and points/tie-break summary; drafts and unknown ids both return 404 |
+| GET | `/api/v1/public/teams/:id` | Read a team only when entered in a visible tournament; includes member names only |
+| GET | `/api/v1/public/venues` | List venue name, type and location |
+
+Responses omit account, contact and enrollment data. `429 PUBLIC_RATE_LIMITED`
+is returned after the public request threshold.
+
 ## Authentication
 
 | Method | Endpoint                | Access                        | Purpose                                              |
