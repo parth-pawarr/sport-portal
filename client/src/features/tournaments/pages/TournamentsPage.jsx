@@ -15,7 +15,7 @@ const formats = ['knockout', 'round_robin', 'groups_knockout'];
 const statuses = ['draft', 'published', 'ongoing', 'completed'];
 const pageSize = 10;
 
-export function TournamentsPage() {
+export function TournamentsPage({ showRoleNavigation = true }) {
   const navigate = useNavigate();
   const { user } = useAuth();
   const canManage = ['admin', 'coordinator'].includes(user.role);
@@ -81,7 +81,7 @@ export function TournamentsPage() {
   return (
     <main className="mx-auto min-h-screen max-w-6xl px-5 py-10">
       <Card>
-        <RoleNavigation />
+        {showRoleNavigation && <RoleNavigation />}
         <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-3xl font-bold text-ink">Tournaments</h1>
           {canManage && (

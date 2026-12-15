@@ -12,7 +12,7 @@ import { VenueDeleteDialog } from '../components/VenueDeleteDialog.jsx';
 
 const pageSize = 10;
 
-export function VenuesPage() {
+export function VenuesPage({ showRoleNavigation = true }) {
   const { user } = useAuth();
   const canManage = ['admin', 'coordinator'].includes(user.role);
   const isAdmin = user.role === 'admin';
@@ -79,7 +79,7 @@ export function VenuesPage() {
   return (
     <main className="mx-auto min-h-screen max-w-5xl px-5 py-10">
       <Card>
-        <RoleNavigation />
+        {showRoleNavigation && <RoleNavigation />}
         <h1 className="mt-8 text-3xl font-bold text-ink">Venues</h1>
         {canManage && (
           <section

@@ -9,16 +9,15 @@ import { PlayersListPage } from '../features/players/pages/PlayersListPage.jsx';
 import { PlayerDetailPage } from '../features/players/pages/PlayerDetailPage.jsx';
 import { SportsPage } from '../features/sports/pages/SportsPage.jsx';
 import { TeamsPage } from '../features/teams/pages/TeamsPage.jsx';
-import { TeamDetailRoute } from '../features/teams/pages/TeamDetailRoute.jsx';
-import { VenuesPage } from '../features/venues/pages/VenuesPage.jsx';
-import { TournamentsPage } from '../features/tournaments/pages/TournamentsPage.jsx';
 import { TournamentFormPage } from '../features/tournaments/pages/TournamentFormPage.jsx';
-import { TournamentDetailPage } from '../features/tournaments/pages/TournamentDetailPage.jsx';
+import {
+  TeamDetailRoute,
+  TournamentDetailRoute,
+  TournamentsRoute,
+  VenuesRoute,
+} from '../features/teams/pages/TeamDetailRoute.jsx';
 import { PublicLayout } from '../features/public/PublicLayout.jsx';
 import { PublicHomePage } from '../features/public/PublicHomePage.jsx';
-import { PublicTournamentsPage } from '../features/public/PublicTournamentsPage.jsx';
-import { PublicTournamentDetailPage } from '../features/public/PublicTournamentDetailPage.jsx';
-import { PublicVenuesPage } from '../features/public/PublicVenuesPage.jsx';
 
 const rolePaths = {
   admin: '/dashboard/admin',
@@ -39,10 +38,10 @@ export default function App() {
         <Routes>
           <Route element={<PublicLayout />}>
             <Route path="/" element={<PublicHomePage />} />
-            <Route path="/tournaments" element={<PublicTournamentsPage />} />
-            <Route path="/tournaments/:id" element={<PublicTournamentDetailPage />} />
+            <Route path="/tournaments" element={<TournamentsRoute />} />
+            <Route path="/tournaments/:id" element={<TournamentDetailRoute />} />
             <Route path="/teams/:id" element={<TeamDetailRoute />} />
-            <Route path="/venues" element={<PublicVenuesPage />} />
+            <Route path="/venues" element={<VenuesRoute />} />
           </Route>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
@@ -129,26 +128,6 @@ export default function App() {
             }
           />
           <Route
-            path="/venues"
-            element={
-              <ProtectedRoute
-                roles={['admin', 'coordinator', 'player', 'viewer']}
-              >
-                <VenuesPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/tournaments"
-            element={
-              <ProtectedRoute
-                roles={['admin', 'coordinator', 'player', 'viewer']}
-              >
-                <TournamentsPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
             path="/tournaments/new"
             element={
               <ProtectedRoute roles={['admin', 'coordinator']}>
@@ -161,16 +140,6 @@ export default function App() {
             element={
               <ProtectedRoute roles={['admin', 'coordinator']}>
                 <TournamentFormPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/tournaments/:id"
-            element={
-              <ProtectedRoute
-                roles={['admin', 'coordinator', 'player', 'viewer']}
-              >
-                <TournamentDetailPage />
               </ProtectedRoute>
             }
           />
