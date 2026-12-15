@@ -46,6 +46,7 @@ export function LoginPage() {
         <p className="mt-5 text-sm text-slate-600">
           New player? <Link className="font-medium text-brand-700 underline" to="/register">Create an account</Link>
         </p>
+        <p className="mt-3 text-sm text-slate-600">Browse without signing in: <Link className="text-brand-700 underline" to="/">Home</Link>, <Link className="text-brand-700 underline" to="/tournaments">tournaments</Link>, <Link className="text-brand-700 underline" to="/venues">venues</Link>.</p>
       </Card>
     </main>
   );

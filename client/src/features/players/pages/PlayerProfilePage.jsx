@@ -5,6 +5,7 @@ import { getApiError } from '../../../lib/http.js';
 import { Button } from '../../../components/ui/Button.jsx';
 import { getMyProfile, isMyProfileMissing, saveMyProfile } from '../api.js';
 import { PlayerForm } from '../components/PlayerForm.jsx';
+import { SportPreferences } from '../../sports/components/SportPreferences.jsx';
 
 export function PlayerProfilePage() {
   const [profile, setProfile] = useState(null);
@@ -92,6 +93,7 @@ export function PlayerProfilePage() {
                 submitLabel={profile ? 'Update profile' : 'Create profile'}
               />
             </div>
+            {loadState === 'ready' && profile && <SportPreferences />}
           </>
         )}
       </Card>

@@ -1,5 +1,6 @@
 const { AppError } = require('../../middleware/AppError');
 const service = require('./service');
+const teamService = require('../teams/service');
 
 const asyncRoute = (handler) => (req, res, next) =>
   Promise.resolve(handler(req, res)).catch(next);
@@ -11,6 +12,22 @@ const getOwn = asyncRoute(async (req, res) => {
 const saveOwn = asyncRoute(async (req, res) => {
   const result = await service.saveOwn(req.user.id, req.validated.body);
   res.status(result.created ? 201 : 200).json({ player: result.player });
+});
+
+const getOwnSports = asyncRoute(async (req, res) => {
+  res.json({ sports: await service.getOwnSports(req.user.id) });
+});
+
+const replaceOwnSports = asyncRoute(async (req, res) => {
+  const sports = await service.replaceOwnSports(
+    req.user.id,
+    req.validated.body.sport_ids,
+  );
+  res.json({ sports });
+});
+
+const myTeams = asyncRoute(async (req, res) => {
+  res.json({ teams: await teamService.getMyTeams(req.user.id) });
 });
 
 const list = asyncRoute(async (req, res) => {
@@ -51,4 +68,14 @@ const setStatus = asyncRoute(async (req, res) => {
   });
 });
 
-module.exports = { getById, getOwn, list, saveOwn, setStatus, updateById };
+module.exports = {
+  getById,
+  getOwn,
+  getOwnSports,
+  myTeams,
+  list,
+  replaceOwnSports,
+  saveOwn,
+  setStatus,
+  updateById,
+};

@@ -10,9 +10,30 @@ const roleLinks = {
 };
 
 const moduleLinks = {
-  admin: [{ label: 'Players', path: '/players' }],
-  coordinator: [{ label: 'Players', path: '/players' }],
-  player: [{ label: 'My profile', path: '/players/me' }],
+  admin: [
+    { label: 'Players', path: '/players' },
+    { label: 'Sports', path: '/sports' },
+    { label: 'Teams', path: '/teams' },
+    { label: 'Venues', path: '/venues' },
+    { label: 'Tournaments', path: '/tournaments' },
+  ],
+  coordinator: [
+    { label: 'Players', path: '/players' },
+    { label: 'Teams', path: '/teams' },
+    { label: 'Venues', path: '/venues' },
+    { label: 'Tournaments', path: '/tournaments' },
+  ],
+  player: [
+    { label: 'My profile', path: '/players/me' },
+    { label: 'Teams', path: '/teams' },
+    { label: 'Venues', path: '/venues' },
+    { label: 'Tournaments', path: '/tournaments' },
+  ],
+  viewer: [
+    { label: 'Teams', path: '/teams' },
+    { label: 'Venues', path: '/venues' },
+    { label: 'Tournaments', path: '/tournaments' },
+  ],
 };
 
 export function RoleNavigation() {

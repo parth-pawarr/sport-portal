@@ -1,0 +1,34 @@
+import { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { PublicTournamentDetailPage } from './PublicTournamentDetailPage.jsx';
+import { getPublicTournament } from './api.js';
+
+vi.mock('./api.js', () => ({ getPublicTournament: vi.fn() }));
+vi.mock('../../lib/http.js', () => ({ getApiError: () => ({ message: 'Tournament unavailable' }) }));
+let root; let container;
+beforeEach(() => { container = document.createElement('div'); document.body.append(container); root = createRoot(container); vi.clearAllMocks(); });
+afterEach(async () => { await act(async () => root.unmount()); container.remove(); });
+const render = () => root.render(<MemoryRouter initialEntries={['/tournaments/9']}><Routes><Route path="/tournaments/:id" element={<PublicTournamentDetailPage />} /></Routes></MemoryRouter>);
+
+describe('PublicTournamentDetailPage', () => {
+  it('renders tournament details, team links and rules', async () => {
+    getPublicTournament.mockResolvedValue({ name: 'Spring Cup', sport: 'Football', format: 'round_robin', status: 'published', start_date: '2027-02-01', end_date: '2027-02-03', team_count: 1, teams: [{ id: 3, name: 'Falcons' }], venues: [{ name: 'Main Ground' }], rules_summary: { points: { win: 3, draw: 1, loss: 0 }, tie_break_order: ['goal_difference'] } });
+    await act(async () => render());
+    expect(container.textContent).toContain('Spring Cup'); expect(container.textContent).toContain('Falcons');
+    expect(container.textContent).toContain('Main Ground'); expect(container.textContent).toContain('goal_difference');
+  });
+
+  it('shows loading and retryable error states', async () => {
+    let rejectLoad;
+    getPublicTournament.mockImplementationOnce(() => new Promise((_, reject) => { rejectLoad = reject; }));
+    await act(async () => render());
+    expect(container.textContent).toContain('Loading tournament');
+    await act(async () => rejectLoad(new Error('offline')));
+    expect(container.textContent).toContain('Tournament unavailable');
+    getPublicTournament.mockResolvedValueOnce({ name: 'Spring Cup', sport: 'Football', format: 'knockout', status: 'published', start_date: '2027-02-01', end_date: '2027-02-03', team_count: 0, teams: [], venues: [], rules_summary: { points: { win: 3, draw: 1, loss: 0 }, tie_break_order: ['goal_difference'] } });
+    await act(async () => container.querySelector('button').click());
+    expect(container.textContent).toContain('Spring Cup');
+  });
+});

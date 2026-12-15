@@ -3,10 +3,11 @@ import { Link } from 'react-router-dom';
 import { Card } from '../../../components/ui/Card.jsx';
 import { RoleNavigation } from '../components/RoleNavigation.jsx';
 import { useAuth } from '../AuthContext.jsx';
-import { getMyProfile } from '../../players/api.js';
-import { isMyProfileMissing } from '../../players/api.js';
+import { getMyProfile, isMyProfileMissing } from '../../players/api.js';
+import { getMySports } from '../../sports/api.js';
 import { getApiError } from '../../../lib/http.js';
 import { Button } from '../../../components/ui/Button.jsx';
+import { MyTeamsSection } from '../../teams/components/MyTeamsSection.jsx';
 
 const roleTitles = {
   admin: 'Admin home',
@@ -19,6 +20,7 @@ export function DashboardPage() {
   const { user } = useAuth();
   const [profileState, setProfileState] = useState('loading');
   const [profile, setProfile] = useState(null);
+  const [sports, setSports] = useState([]);
   const [profileError, setProfileError] = useState('');
 
   async function loadProfile() {
@@ -26,7 +28,9 @@ export function DashboardPage() {
     setProfileError('');
     try {
       const result = await getMyProfile();
+      const preferences = await getMySports();
       setProfile(result);
+      setSports(preferences);
       setProfileState('complete');
     } catch (error) {
       setProfile(null);
@@ -83,12 +87,19 @@ export function DashboardPage() {
               {profile.name} · {profile.enrollment_no} · {profile.department} ·
               Year {profile.year}
             </p>
+            <MyTeamsSection />
             <Link
               className="mt-2 inline-block text-sm font-semibold text-brand-700 underline"
               to="/players/me"
             >
               View or edit profile
             </Link>
+            <p className="mt-2 text-sm text-slate-700">
+              Sports:{' '}
+              {sports.length
+                ? sports.map((sport) => sport.name).join(', ')
+                : 'No sports selected yet.'}
+            </p>
           </section>
         )}
       </Card>
