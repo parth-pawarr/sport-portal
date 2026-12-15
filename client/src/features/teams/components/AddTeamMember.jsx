@@ -33,6 +33,7 @@ export function AddTeamMember({ memberIds, onAdd, addingId }) {
       >
         <TextField
           label="Search player by name or enrollment number"
+          id="player-search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />

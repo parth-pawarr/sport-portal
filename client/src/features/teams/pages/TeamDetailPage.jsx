@@ -14,7 +14,7 @@ import {
 import { AddTeamMember } from '../components/AddTeamMember.jsx';
 import { TeamMembers } from '../components/TeamMembers.jsx';
 
-export function TeamDetailPage() {
+export function TeamDetailPage({ showRoleNavigation = true }) {
   const { id } = useParams();
   const { user } = useAuth();
   const canManage = user.role === 'admin';
@@ -86,7 +86,7 @@ export function TeamDetailPage() {
   return (
     <main className="mx-auto min-h-screen max-w-4xl px-5 py-10">
       <Card>
-        <RoleNavigation />
+        {showRoleNavigation && <RoleNavigation />}
         {state === 'loading' && (
           <p role="status" className="mt-6">
             Loading team…

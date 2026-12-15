@@ -4,7 +4,8 @@
   "version": "1.0.0",
   "engines": { "node": "26.x" },
   "scripts": {
-    "test": "playwright test"
+    "test": "playwright test",
+    "db:reset": "node scripts/reset-test-db.js"
   },
   "devDependencies": {
     "@playwright/test": "1.57.0"

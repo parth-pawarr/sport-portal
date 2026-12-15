@@ -141,3 +141,58 @@ array identifying each unmet requirement. Drafts are hidden from Players and
 Viewers. The proposal defaults are stored in each tournament's editable JSON
 rules object; undecided match durations, cricket overs, and kabaddi match
 lengths are left null and must be set before publication.
+
+## Complete endpoint contract index
+
+All request and response bodies are JSON. Successful create operations return
+the named resource envelope below with `201`; successful deletes return `204`
+with no body. Validation errors are `400 VALIDATION_ERROR` with `fields`;
+protected calls without a valid token are `401 UNAUTHORIZED`, and role failures
+are `403 FORBIDDEN`. Resource errors use the module-specific codes shown here.
+
+| Method and path | Who can call | Request | Response | Other errors |
+| --- | --- | --- | --- | --- |
+| GET `/health` | Anyone | None | `{status:"ok"}` | — |
+| POST `/api/v1/auth/register` | Anyone | `{name,email,password}`; extra `role` ignored | `{user:{id,name,email,role,status}}` | `409 EMAIL_TAKEN` |
+| POST `/api/v1/auth/login` | Anyone, limited to 5/IP/15m | `{email,password}` | `{token,expiresAt,user}` | `401 INVALID_CREDENTIALS`; `429 LOGIN_RATE_LIMITED` |
+| GET `/api/v1/auth/me` | Any active role | Bearer token | `{user:{id,name,email,role,status}}` | `401 UNAUTHORIZED` |
+| GET `/api/v1/players/me` | Player | Bearer token | `{player}` with own profile fields | `404 PLAYER_PROFILE_NOT_FOUND` |
+| PUT `/api/v1/players/me` | Player | `{enrollment_no,department,year,phone}` | `{player}` | `409` duplicate enrollment |
+| GET `/api/v1/players/me/teams` | Player | Bearer token | `{teams:[team...]}` | — |
+| GET `/api/v1/players/me/sports` | Player | Bearer token | `{sports:[sport...]}` | — |
+| PUT `/api/v1/players/me/sports` | Player | `{sport_ids:[id...]}` | `{sports:[sport...]}` | `400` unknown or inactive sport |
+| GET `/api/v1/players` | Admin, Coordinator | `page,limit,search` | `{items,page,limit,total}` | — |
+| GET `/api/v1/players/:id` | Admin, Coordinator, profile owner | None | `{player}`; contacts role-filtered | `404 PLAYER_PROFILE_NOT_FOUND` |
+| PATCH `/api/v1/players/:id` | Admin | Profile fields | `{player}` | `404 PLAYER_PROFILE_NOT_FOUND`; `409` duplicate enrollment |
+| PATCH `/api/v1/players/:id/status` | Admin | `{status:"active"|"inactive"}` | `{player}` | `404 PLAYER_PROFILE_NOT_FOUND` |
+| GET `/api/v1/sports` | Any active role | Optional `include_inactive=true` (Admin only) | `{sports:[sport...]}` | `403 FORBIDDEN` for non-Admin inactive query |
+| POST `/api/v1/sports` | Admin | `{name,scoring_type,description?}` | `{sport}` | `409 SPORT_NAME_TAKEN` |
+| PATCH `/api/v1/sports/:id` | Admin | Any of `name,scoring_type,description` | `{sport}` | `404 SPORT_NOT_FOUND`; `409 SPORT_NAME_TAKEN` |
+| PATCH `/api/v1/sports/:id/active` | Admin | `{active:boolean}` | `{sport}` | `404 SPORT_NOT_FOUND` |
+| GET `/api/v1/teams` | Any active role | `page,limit,search,sport_id` | `{items,page,limit,total}` | — |
+| GET `/api/v1/teams/:id` | Any active role | None | `{team}` with role-filtered members | `404 TEAM_NOT_FOUND` |
+| POST `/api/v1/teams` | Admin | `{name,sport_id}` | `{team}` | `404 SPORT_NOT_FOUND`; `409 TEAM_NAME_TAKEN` |
+| PATCH `/api/v1/teams/:id` | Admin | `{name?,sport_id?}` | `{team}` | `404 TEAM_NOT_FOUND`/`SPORT_NOT_FOUND`; `409 TEAM_NAME_TAKEN` or `TEAM_SPORT_LOCKED` |
+| DELETE `/api/v1/teams/:id` | Admin | None | No body | `404 TEAM_NOT_FOUND` |
+| POST `/api/v1/teams/:id/members` | Admin | `{player_id}` | `{team}` | `404 TEAM_NOT_FOUND`/`PLAYER_NOT_FOUND`; `409 PLAYER_ALREADY_IN_TEAM` |
+| DELETE `/api/v1/teams/:id/members/:playerId` | Admin | None | No body (`204`) | `404 TEAM_NOT_FOUND`/`TEAM_MEMBER_NOT_FOUND` |
+| PATCH `/api/v1/teams/:id/captain` | Admin | `{player_id}` | `{team}` | `404 TEAM_NOT_FOUND`/`TEAM_MEMBER_NOT_FOUND` |
+| GET `/api/v1/venues` | Any active role | `page,limit,search,type` | `{items,page,limit,total}` | — |
+| GET `/api/v1/venues/:id` | Any active role | None | `{venue}` | `404 VENUE_NOT_FOUND` |
+| POST `/api/v1/venues` | Admin, Coordinator | `{name,type,location?,notes?}` | `{venue}` | `409 VENUE_NAME_TAKEN` |
+| PATCH `/api/v1/venues/:id` | Admin, Coordinator | Any of `name,type,location,notes` | `{venue}` | `404 VENUE_NOT_FOUND`; `409 VENUE_NAME_TAKEN` |
+| DELETE `/api/v1/venues/:id` | Admin | None | No body | `404 VENUE_NOT_FOUND`; `409 VENUE_IN_USE` |
+| GET `/api/v1/tournaments/rule-defaults?sportId=:id` | Any active role | Sport ID query | `{rules,scoring_type}` | `404 SPORT_NOT_FOUND` |
+| GET `/api/v1/tournaments` | Any active role | `page,limit,search,sport_id,status,format` | `{items,page,limit,total}` | `400` invalid filter |
+| GET `/api/v1/tournaments/:id` | Any active role | None | `{tournament}` with teams, venues and rules | `404 TOURNAMENT_NOT_FOUND` or hidden draft |
+| POST `/api/v1/tournaments` | Admin, Coordinator | `{name,sport_id,format,start_date,end_date,rules?}` | `{tournament}` draft | `404 SPORT_NOT_FOUND`; `400 TOURNAMENT_RULES_INVALID_FOR_SPORT` |
+| PATCH `/api/v1/tournaments/:id` | Admin, Coordinator | Any of `name,sport_id,format,start_date,end_date,rules` | `{tournament}` | `404 TOURNAMENT_NOT_FOUND`; `400 INVALID_TOURNAMENT_DATES`; `409 TOURNAMENT_RULES_LOCKED` |
+| DELETE `/api/v1/tournaments/:id` | Admin | None | No body | `404 TOURNAMENT_NOT_FOUND`; `409 TOURNAMENT_NOT_DRAFT` |
+| POST `/api/v1/tournaments/:id/teams` | Admin, Coordinator | `{team_id,seed?}` | `{tournament}` | `404` missing tournament/team; `409 TEAM_SPORT_MISMATCH` or `TEAM_ALREADY_IN_TOURNAMENT` |
+| DELETE `/api/v1/tournaments/:id/teams/:teamId` | Admin, Coordinator | None | `{tournament}` | `404` missing tournament/team; `409 TOURNAMENT_NOT_DRAFT` |
+| PUT `/api/v1/tournaments/:id/venues` | Admin, Coordinator | `{venue_ids:[id...]}` | `{tournament}` | `404 TOURNAMENT_NOT_FOUND`; `409` when assignment is locked |
+| POST `/api/v1/tournaments/:id/publish` | Admin, Coordinator | Empty JSON object | `{tournament}` published | `404 TOURNAMENT_NOT_FOUND`; `409 TOURNAMENT_NOT_READY` with missing items |
+| GET `/api/v1/public/tournaments` | Anyone, limited to 60/IP/15m | `page,limit,sport,sport_id,status,search` | `{items,page,limit,total}`; `limit` capped at 50 | `400 VALIDATION_ERROR`; `429 PUBLIC_RATE_LIMITED` |
+| GET `/api/v1/public/tournaments/:id` | Anyone, same public limit | None | `{tournament}` with public rules, team names and venue names | `404 PUBLIC_RESOURCE_NOT_FOUND`; `429 PUBLIC_RATE_LIMITED` |
+| GET `/api/v1/public/teams/:id` | Anyone, same public limit | None | `{team}` with sport and member names only | `404 PUBLIC_RESOURCE_NOT_FOUND`; `429 PUBLIC_RATE_LIMITED` |
+| GET `/api/v1/public/venues` | Anyone, same public limit | None | `{items:[{id,name,type,location}]}` | `429 PUBLIC_RATE_LIMITED` |

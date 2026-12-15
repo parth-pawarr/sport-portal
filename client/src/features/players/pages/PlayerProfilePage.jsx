@@ -39,6 +39,7 @@ export function PlayerProfilePage() {
     setSaved(false);
     try {
       setProfile(await saveMyProfile(values));
+      setLoadState('ready');
       setSaved(true);
     } catch (reason) {
       setError(getApiError(reason).message);

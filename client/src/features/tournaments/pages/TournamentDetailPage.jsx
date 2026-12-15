@@ -17,7 +17,7 @@ import {
 import { TournamentAssignmentEditor } from '../components/TournamentAssignmentEditor.jsx';
 import { TournamentSummary } from '../components/TournamentSummary.jsx';
 
-export function TournamentDetailPage() {
+export function TournamentDetailPage({ showRoleNavigation = true }) {
   const { id } = useParams();
   const { user } = useAuth();
   const canManage = ['admin', 'coordinator'].includes(user.role);
@@ -80,7 +80,7 @@ export function TournamentDetailPage() {
   return (
     <main className="mx-auto min-h-screen max-w-6xl px-5 py-10">
       <Card>
-        <RoleNavigation />
+        {showRoleNavigation && <RoleNavigation />}
         {state === 'loading' && (
           <p role="status" className="mt-5">
             Loading tournament…
