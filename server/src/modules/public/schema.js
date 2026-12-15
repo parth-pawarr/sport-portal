@@ -14,9 +14,9 @@ const list = z.object({
     search: z.string().trim().max(100).default(''),
   }),
 });
-const venues = { body: empty, params: empty, query: empty };
+const venues = z.object({ body: empty, params: empty, query: empty });
 function detail() {
-  return { body: empty, params: z.object({ id }), query: empty };
+  return z.object({ body: empty, params: z.object({ id }), query: empty });
 }
 
 module.exports = { listSchema: list, detailSchema: detail(), teamSchema: detail(), venuesSchema: venues };
