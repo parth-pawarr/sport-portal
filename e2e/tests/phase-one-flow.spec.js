@@ -13,6 +13,15 @@ const serverDir = path.resolve(__dirname, '../../server');
 require('../../server/node_modules/dotenv').config({ path: path.join(serverDir, '.env'), quiet: true });
 let apiProcess; let apiLog = '';
 
+async function isolateApi(context) {
+  await context.route('**/api/v1/**', (route) => {
+    const { origin } = new URL(route.request().url());
+    return origin === 'http://127.0.0.1:33307'
+      ? route.continue()
+      : route.abort('blockedbyclient');
+  });
+}
+
 test.beforeEach(async () => {
   apiLog = '';
   apiProcess = spawn(process.execPath, ['src/server.js'], {
@@ -50,6 +59,7 @@ test.afterEach(async () => {
 for (const viewport of viewports) {
   test(`Phase 1 flow works at ${viewport.name} width`, async ({ browser, baseURL }) => {
     const context = await browser.newContext({ viewport });
+    await isolateApi(context);
     const adminPage = await context.newPage();
     const suffix = `${Date.now()}-${Math.floor(Math.random() * 100000)}`;
     const playerName = `E2E Player ${suffix}`;
@@ -66,6 +76,7 @@ for (const viewport of viewports) {
     const adminToken = await adminPage.evaluate(() => JSON.parse(localStorage.getItem('sports-portal-auth')).token);
 
     const playerContext = await browser.newContext({ viewport });
+    await isolateApi(playerContext);
     const playerPage = await playerContext.newPage();
     await playerPage.goto(`${baseURL}/register`);
     await playerPage.getByLabel('Full name').fill(playerName);
@@ -136,6 +147,7 @@ for (const viewport of viewports) {
     await expect(adminPage.getByText('published', { exact: false })).toBeVisible();
 
     const visitorContext = await browser.newContext({ viewport });
+    await isolateApi(visitorContext);
     const visitor = await visitorContext.newPage();
     await visitor.goto(`${baseURL}/`);
     await expect(visitor.getByRole('heading', { name: 'Latest tournaments' })).toBeVisible();
