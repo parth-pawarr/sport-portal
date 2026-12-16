@@ -94,13 +94,13 @@ export function TournamentForm({
       <div className="grid gap-1.5">
         <label
           htmlFor="tournament-sport"
-          className="text-sm font-medium text-slate-700"
+          className="text-sm font-medium text-muted"
         >
           Sport
         </label>
         <select
           id="tournament-sport"
-          className="rounded-lg border border-slate-300 px-3 py-2"
+          className="rounded-lg border border-input px-3 py-2"
           value={sportId}
           onChange={selectSport}
         >
@@ -118,10 +118,10 @@ export function TournamentForm({
         )}
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
-        <label className="grid gap-1.5 text-sm font-medium text-slate-700">
+        <label className="grid gap-1.5 text-sm font-medium text-muted">
           Format
           <select
-            className="rounded-lg border border-slate-300 px-3 py-2"
+            className="rounded-lg border border-input px-3 py-2"
             {...register('format')}
           >
             <option value="knockout">Knockout</option>

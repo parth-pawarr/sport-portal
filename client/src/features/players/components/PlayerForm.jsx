@@ -27,7 +27,10 @@ export function PlayerForm({
   ];
 
   return (
-    <form className="grid gap-4" onSubmit={handleSubmit(onSubmit)}>
+    <form
+      className="grid gap-4 sm:grid-cols-2"
+      onSubmit={handleSubmit(onSubmit)}
+    >
       {fields.map(([name, label, type]) => (
         <TextField
           key={name}
@@ -39,7 +42,7 @@ export function PlayerForm({
           max={type === 'number' ? 6 : undefined}
         />
       ))}
-      <Button type="submit" disabled={isSubmitting}>
+      <Button className="sm:col-span-2" type="submit" disabled={isSubmitting}>
         {isSubmitting ? 'Saving…' : submitLabel}
       </Button>
     </form>

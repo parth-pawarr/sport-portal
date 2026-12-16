@@ -163,7 +163,7 @@ export function TournamentDetailPage({ showRoleNavigation = true }) {
         )}
         <Link
           to="/tournaments"
-          className="mt-6 inline-block text-brand-700 underline"
+          className="mt-6 inline-block text-navy underline"
         >
           Back to tournaments
         </Link>

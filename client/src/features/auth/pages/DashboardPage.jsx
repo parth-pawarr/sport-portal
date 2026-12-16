@@ -47,13 +47,30 @@ export function DashboardPage() {
   }, [user]);
 
   return (
-    <main className="mx-auto min-h-screen max-w-5xl px-5 py-10">
+    <div className="mx-auto max-w-7xl">
       <Card>
         <RoleNavigation />
-        <h1 className="mt-8 text-3xl font-bold capitalize text-ink">
-          {roleTitles[user.role]}
-        </h1>
-        <p className="mt-2 text-slate-600">Signed in as {user.name}.</p>
+        <p className="text-sm font-semibold uppercase tracking-widest text-muted">
+          Sports Portal
+        </p>
+        <h1 className="mt-3 text-5xl text-ink">{roleTitles[user.role]}</h1>
+        <p className="mt-3 text-muted">Welcome back, {user.name}.</p>
+        {user.role === 'admin' && (
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link
+              className="inline-flex min-h-11 items-center rounded-lg bg-lime px-4 font-semibold text-navy hover:bg-lime-hover"
+              to="/tournaments/new"
+            >
+              Create tournament
+            </Link>
+            <Link
+              className="inline-flex min-h-11 items-center rounded-lg bg-navy px-4 font-semibold text-white hover:bg-navy-2"
+              to="/venues"
+            >
+              Add venue
+            </Link>
+          </div>
+        )}
         {user.role === 'player' && profileState === 'loading' && (
           <p className="mt-4" role="status">
             Checking your profile…
@@ -79,22 +96,22 @@ export function DashboardPage() {
         )}
         {user.role === 'player' && profileState === 'complete' && profile && (
           <section
-            className="mt-5 rounded-lg bg-slate-50 p-4"
+            className="mt-5 rounded-lg bg-surface p-4"
             aria-label="Profile summary"
           >
             <h2 className="font-semibold text-ink">Your profile</h2>
-            <p className="mt-2 text-sm text-slate-700">
+            <p className="mt-2 text-sm text-muted">
               {profile.name} · {profile.enrollment_no} · {profile.department} ·
               Year {profile.year}
             </p>
             <MyTeamsSection />
             <Link
-              className="mt-2 inline-block text-sm font-semibold text-brand-700 underline"
+              className="mt-2 inline-block text-sm font-semibold text-navy underline"
               to="/players/me"
             >
               View or edit profile
             </Link>
-            <p className="mt-2 text-sm text-slate-700">
+            <p className="mt-2 text-sm text-muted">
               Sports:{' '}
               {sports.length
                 ? sports.map((sport) => sport.name).join(', ')
@@ -103,6 +120,6 @@ export function DashboardPage() {
           </section>
         )}
       </Card>
-    </main>
+    </div>
   );
 }

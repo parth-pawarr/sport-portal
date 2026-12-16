@@ -14,12 +14,12 @@ export function TournamentFilters({
         value={filters.search}
         onChange={(event) => onChange('search', event.target.value)}
       />
-      <label className="grid gap-1.5 text-sm font-medium text-slate-700">
+      <label className="grid gap-1.5 text-sm font-medium text-muted">
         Sport
         <select
           value={filters.sport_id}
           onChange={(event) => onChange('sport_id', event.target.value)}
-          className="rounded-lg border border-slate-300 px-3 py-2"
+          className="rounded-lg border border-input px-3 py-2"
         >
           <option value="">All sports</option>
           {sports.map((sport) => (
@@ -29,12 +29,12 @@ export function TournamentFilters({
           ))}
         </select>
       </label>
-      <label className="grid gap-1.5 text-sm font-medium text-slate-700">
+      <label className="grid gap-1.5 text-sm font-medium text-muted">
         Format
         <select
           value={filters.format}
           onChange={(event) => onChange('format', event.target.value)}
-          className="rounded-lg border border-slate-300 px-3 py-2"
+          className="rounded-lg border border-input px-3 py-2"
         >
           <option value="">All formats</option>
           {formats.map((value) => (
@@ -44,12 +44,12 @@ export function TournamentFilters({
           ))}
         </select>
       </label>
-      <label className="grid gap-1.5 text-sm font-medium text-slate-700">
+      <label className="grid gap-1.5 text-sm font-medium text-muted">
         Status
         <select
           value={filters.status}
           onChange={(event) => onChange('status', event.target.value)}
-          className="rounded-lg border border-slate-300 px-3 py-2"
+          className="rounded-lg border border-input px-3 py-2"
         >
           <option value="">Visible statuses</option>
           {statuses.map((value) => (

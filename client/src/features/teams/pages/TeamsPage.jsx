@@ -4,12 +4,13 @@ import { Card } from '../../../components/ui/Card.jsx';
 import { TextField } from '../../../components/ui/TextField.jsx';
 import { getApiError } from '../../../lib/http.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
-import { RoleNavigation } from '../../auth/components/RoleNavigation.jsx';
 import { listSports } from '../../sports/api.js';
 import { createTeam, deleteTeam, listTeams, updateTeam } from '../api.js';
 import { TeamDeleteDialog } from '../components/TeamDeleteDialog.jsx';
 import { TeamForm } from '../components/TeamForm.jsx';
 import { TeamsTable } from '../components/TeamsTable.jsx';
+import { PageHeader } from '../../../components/ui/PageHeader.jsx';
+import { Pagination } from '../../../components/ui/Pagination.jsx';
 
 const pageSize = 10;
 
@@ -48,7 +49,6 @@ export function TeamsPage() {
       setState('error');
     }
   }, [search, sportId, page, canManage]);
-
   useEffect(() => {
     load();
   }, [load]);
@@ -83,8 +83,10 @@ export function TeamsPage() {
   return (
     <main className="mx-auto min-h-screen max-w-5xl px-5 py-10">
       <Card>
-        <RoleNavigation />
-        <h1 className="mt-8 text-3xl font-bold text-ink">Teams</h1>
+        <PageHeader
+          title="Teams"
+          description="Manage team rosters and browse teams by sport."
+        />
         {canManage && state === 'ready' && (
           <section
             className="mt-6 max-w-2xl"
@@ -114,7 +116,7 @@ export function TeamsPage() {
           <div className="grid gap-1.5">
             <label
               htmlFor="team-sport-filter"
-              className="text-sm font-medium text-slate-700"
+              className="text-sm font-medium text-muted"
             >
               Filter by sport
             </label>
@@ -125,7 +127,7 @@ export function TeamsPage() {
                 setPage(1);
                 setSportId(event.target.value);
               }}
-              className="rounded-lg border border-slate-300 px-3 py-2"
+              className="rounded-lg border border-input px-3 py-2"
             >
               <option value="">All sports</option>
               {sports.map((sport) => (
@@ -168,25 +170,7 @@ export function TeamsPage() {
           />
         )}
         {state === 'ready' && (
-          <div className="mt-5 flex items-center gap-3">
-            <Button
-              variant="secondary"
-              disabled={page <= 1}
-              onClick={() => setPage(page - 1)}
-            >
-              Previous
-            </Button>
-            <span>
-              Page {page} of {pages}
-            </span>
-            <Button
-              variant="secondary"
-              disabled={page >= pages}
-              onClick={() => setPage(page + 1)}
-            >
-              Next
-            </Button>
-          </div>
+          <Pagination page={page} pages={pages} onPageChange={setPage} />
         )}
         {confirming && (
           <TeamDeleteDialog
