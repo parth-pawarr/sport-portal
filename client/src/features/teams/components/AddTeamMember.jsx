@@ -25,7 +25,7 @@ export function AddTeamMember({ memberIds, onAdd, addingId }) {
   }
 
   return (
-    <section className="mt-6 border-t border-slate-200 pt-5">
+    <section className="mt-6 border-t border-line pt-5">
       <h2 className="text-xl font-semibold">Add a member</h2>
       <form
         className="mt-3 flex max-w-xl items-end gap-3"

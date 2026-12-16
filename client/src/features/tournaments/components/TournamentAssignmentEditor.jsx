@@ -31,7 +31,7 @@ export function TournamentAssignmentEditor({
         {tournament.teams.length === 0 ? (
           <p className="mt-2">No teams entered yet.</p>
         ) : (
-          <ul className="mt-3 divide-y divide-slate-200">
+          <ul className="mt-3 divide-y divide-line">
             {tournament.teams.map((team) => (
               <li
                 key={team.id}
@@ -63,7 +63,7 @@ export function TournamentAssignmentEditor({
               <select
                 value={selectedTeam}
                 onChange={(event) => setSelectedTeam(event.target.value)}
-                className="rounded-lg border border-slate-300 px-3 py-2"
+                className="rounded-lg border border-input px-3 py-2"
               >
                 <option value="">Choose team</option>
                 {availableTeams.map((team) => (
@@ -80,7 +80,7 @@ export function TournamentAssignmentEditor({
                 min="1"
                 value={seed}
                 onChange={(event) => setSeed(event.target.value)}
-                className="w-28 rounded-lg border border-slate-300 px-3 py-2"
+                className="w-28 rounded-lg border border-input px-3 py-2"
               />
             </label>
             <Button disabled={!selectedTeam || busy} onClick={onAddTeam}>
@@ -105,7 +105,7 @@ export function TournamentAssignmentEditor({
               <p className="mt-2">No venues available.</p>
             ) : (
               <fieldset className="mt-3 grid gap-2">
-                <legend className="text-sm text-slate-600">
+                <legend className="text-sm text-muted">
                   Select venues and save to replace the assignment list.
                 </legend>
                 {venues.map((venue) => (

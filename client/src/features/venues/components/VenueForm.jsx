@@ -33,15 +33,12 @@ export function VenueForm({ venue, onSubmit, onCancel, error }) {
         error={errors.name?.message}
       />
       <div className="grid gap-1.5">
-        <label
-          className="text-sm font-medium text-slate-700"
-          htmlFor="venue-type"
-        >
+        <label className="text-sm font-medium text-muted" htmlFor="venue-type">
           Type
         </label>
         <select
           id="venue-type"
-          className="rounded-lg border border-slate-300 px-3 py-2"
+          className="rounded-lg border border-input px-3 py-2"
           {...register('type')}
         >
           <option value="ground">Ground</option>

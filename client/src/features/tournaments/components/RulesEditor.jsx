@@ -14,7 +14,7 @@ export function RulesEditor({ rules, sportType, format, onChange }) {
     });
   const groupRequired = format === 'groups_knockout';
   return (
-    <fieldset className="grid gap-5 rounded-xl border border-slate-200 p-4">
+    <fieldset className="grid gap-5 rounded-xl border border-line p-4">
       <legend className="px-2 font-semibold">Editable tournament rules</legend>
       <div className="grid gap-4 sm:grid-cols-3">
         {['win', 'draw', 'loss'].map((key) => (
@@ -118,7 +118,7 @@ export function RulesEditor({ rules, sportType, format, onChange }) {
           )
         }
       />
-      <p className="text-xs text-slate-600">
+      <p className="text-xs text-muted">
         Available order values are prefilled from the sport proposal; edit or
         reorder them as needed.
       </p>
