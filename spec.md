@@ -130,7 +130,7 @@ erDiagram
 | tournaments | name, sport_id, format (knockout, round_robin, groups_knockout), start_date, end_date, rules (JSON), status (draft, published, ongoing, completed), created_by | end_date not before start_date |
 | tournament_teams | tournament_id, team_id, seed, group_label | team once per tournament; team sport equals tournament sport |
 | tournament_venues | tournament_id, venue_id | primary key on both |
-| matches | tournament_id, round, match_no, group_label, team_a_id, team_b_id, scheduled_at, venue_id, status (scheduled, live, completed, abandoned, walkover), score_a, score_b, detail (JSON), winner_team_id, result_type (win, draw, tie, no_result, walkover) | one venue per time slot; a team never in two matches at once |
+| matches | tournament_id, stage (group, knockout, round_robin), round, match_no, group_label, team_a_id, team_b_id, home_source, away_source, next_match_id, next_slot (home, away), scheduled_at, venue_id, status (scheduled, live, completed, abandoned, walkover, cancelled), score_a, score_b, detail (JSON), winner_team_id, result_type (win, draw, tie, no_result, walkover), is_bye | unique on tournament_id and match_no; distinct teams; one venue per time slot; a team never in two matches at once |
 | standings | tournament_id, team_id, played, won, drawn, lost, points, score_for, score_against, rank | recalculated from matches; unique on tournament_id and team_id |
 | player_match_stats | match_id, player_id, stats (JSON by sport) | unique on match_id and player_id |
 | achievements | player_id, tournament_id, title, awarded_at | |

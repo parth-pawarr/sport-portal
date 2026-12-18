@@ -9,6 +9,7 @@ const { defineVenue } = require('./venue');
 const { defineTournament } = require('./tournament');
 const { defineTournamentTeam } = require('./tournamentTeam');
 const { defineTournamentVenue } = require('./tournamentVenue');
+const { defineMatch } = require('./match');
 
 const sequelize = createDatabase();
 const User = defineUser(sequelize);
@@ -21,6 +22,11 @@ const Venue = defineVenue(sequelize);
 const Tournament = defineTournament(sequelize);
 const TournamentTeam = defineTournamentTeam(sequelize);
 const TournamentVenue = defineTournamentVenue(sequelize);
+const Match = defineMatch(sequelize);
+Match.belongsTo(Tournament, { foreignKey: 'tournament_id', as: 'tournament' });
+Match.belongsTo(Team, { foreignKey: 'team_a_id', as: 'teamA' });
+Match.belongsTo(Team, { foreignKey: 'team_b_id', as: 'teamB' });
+Match.belongsTo(Venue, { foreignKey: 'venue_id', as: 'venue' });
 User.hasOne(Player, { foreignKey: 'user_id', as: 'player' });
 Player.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
 Player.belongsToMany(Sport, {
@@ -88,4 +94,5 @@ module.exports = {
   Tournament,
   TournamentTeam,
   TournamentVenue,
+  Match,
 };
