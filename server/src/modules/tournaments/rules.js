@@ -46,6 +46,7 @@ const rulesSchema = z
     tie_break_order: z.array(z.string().min(1)).min(1),
     walkover_grace_minutes: nonnegative,
     group_size: z.number().int().min(3).max(5),
+    round_robin_legs: z.number().int().min(1).max(2).default(1),
     teams_advancing_per_group: positive,
     match_duration_minutes: nullablePositive,
     cricket_overs_per_innings: nullablePositive,
