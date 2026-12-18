@@ -9,6 +9,7 @@ import { createVenue, deleteVenue, listVenues, updateVenue } from '../api.js';
 import { VenueForm } from '../components/VenueForm.jsx';
 import { VenueTable } from '../components/VenueTable.jsx';
 import { VenueDeleteDialog } from '../components/VenueDeleteDialog.jsx';
+import { PageHeader } from '../../../components/ui/PageHeader.jsx';
 
 const pageSize = 10;
 
@@ -80,7 +81,10 @@ export function VenuesPage({ showRoleNavigation = true }) {
     <main className="mx-auto min-h-screen max-w-5xl px-5 py-10">
       <Card>
         {showRoleNavigation && <RoleNavigation />}
-        <h1 className="mt-8 text-3xl font-bold text-ink">Venues</h1>
+        <PageHeader
+          title="Venues"
+          description="Manage the spaces used for tournaments."
+        />
         {canManage && (
           <section
             className="mt-6 max-w-2xl"
@@ -109,7 +113,7 @@ export function VenuesPage({ showRoleNavigation = true }) {
           <div className="grid gap-1.5">
             <label
               htmlFor="filter-type"
-              className="text-sm font-medium text-slate-700"
+              className="text-sm font-medium text-muted"
             >
               Filter by type
             </label>
@@ -120,7 +124,7 @@ export function VenuesPage({ showRoleNavigation = true }) {
                 setPage(1);
                 setType(event.target.value);
               }}
-              className="rounded-lg border border-slate-300 px-3 py-2"
+              className="rounded-lg border border-input px-3 py-2"
             >
               <option value="">All types</option>
               <option value="ground">Ground</option>

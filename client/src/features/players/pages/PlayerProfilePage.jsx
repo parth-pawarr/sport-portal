@@ -6,6 +6,7 @@ import { Button } from '../../../components/ui/Button.jsx';
 import { getMyProfile, isMyProfileMissing, saveMyProfile } from '../api.js';
 import { PlayerForm } from '../components/PlayerForm.jsx';
 import { SportPreferences } from '../../sports/components/SportPreferences.jsx';
+import { StatusPill } from '../../../components/ui/StatusPill.jsx';
 
 export function PlayerProfilePage() {
   const [profile, setProfile] = useState(null);
@@ -67,12 +68,12 @@ export function PlayerProfilePage() {
         ) : (
           <>
             {loadState === 'missing' && (
-              <p className="mt-3 text-slate-600">
+              <p className="mt-3 text-muted">
                 Complete your profile to get started.
               </p>
             )}
             {loadState === 'ready' && profile && (
-              <p className="mt-3 text-slate-600">
+              <p className="mt-3 text-muted">
                 Your contact details are private to you and portal staff.
               </p>
             )}
@@ -86,15 +87,47 @@ export function PlayerProfilePage() {
                 Profile saved.
               </p>
             )}
-            <div className="mt-6">
-              <PlayerForm
-                key={profile?.id ?? 'new'}
-                initialValues={profile ?? undefined}
-                onSubmit={submit}
-                submitLabel={profile ? 'Update profile' : 'Create profile'}
-              />
+            <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_260px]">
+              <div>
+                <PlayerForm
+                  key={profile?.id ?? 'new'}
+                  initialValues={profile ?? undefined}
+                  onSubmit={submit}
+                  submitLabel={profile ? 'Update profile' : 'Create profile'}
+                />
+              </div>
+              <aside
+                className="h-fit rounded-xl border border-line bg-surface p-5"
+                aria-label="Profile summary"
+              >
+                <div className="grid h-16 w-16 place-items-center rounded-full bg-navy font-display text-3xl font-extrabold text-lime">
+                  {(profile?.name ?? 'Player')
+                    .split(/\s+/)
+                    .map((part) => part[0])
+                    .join('')
+                    .slice(0, 2)
+                    .toUpperCase()}
+                </div>
+                <h2 className="mt-4 text-3xl">
+                  {profile?.name ?? 'Your profile'}
+                </h2>
+                <p className="mt-4 text-sm font-semibold text-muted">
+                  Profile status
+                </p>
+                <StatusPill
+                  status={
+                    profile?.approval_status ??
+                    profile?.status ??
+                    (profile ? 'complete' : 'incomplete')
+                  }
+                />
+              </aside>
+              {loadState === 'ready' && profile && (
+                <div className="lg:col-span-2">
+                  <SportPreferences />
+                </div>
+              )}
             </div>
-            {loadState === 'ready' && profile && <SportPreferences />}
           </>
         )}
       </Card>

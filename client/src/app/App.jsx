@@ -18,6 +18,24 @@ import {
 } from '../features/teams/pages/TeamDetailRoute.jsx';
 import { PublicLayout } from '../features/public/PublicLayout.jsx';
 import { PublicHomePage } from '../features/public/PublicHomePage.jsx';
+import { AppLayout } from '../layouts/AppLayout.jsx';
+
+function RoleAwareLayout({ children }) {
+  const { user } = useAuth();
+  return user.role === 'viewer' ? (
+    <PublicLayout>{children}</PublicLayout>
+  ) : (
+    <AppLayout>{children}</AppLayout>
+  );
+}
+
+function appPage(roles, page) {
+  return (
+    <ProtectedRoute roles={roles}>
+      <RoleAwareLayout>{page}</RoleAwareLayout>
+    </ProtectedRoute>
+  );
+}
 
 const rolePaths = {
   admin: '/dashboard/admin',
@@ -39,7 +57,10 @@ export default function App() {
           <Route element={<PublicLayout />}>
             <Route path="/" element={<PublicHomePage />} />
             <Route path="/tournaments" element={<TournamentsRoute />} />
-            <Route path="/tournaments/:id" element={<TournamentDetailRoute />} />
+            <Route
+              path="/tournaments/:id"
+              element={<TournamentDetailRoute />}
+            />
             <Route path="/teams/:id" element={<TeamDetailRoute />} />
             <Route path="/venues" element={<VenuesRoute />} />
           </Route>
@@ -55,93 +76,50 @@ export default function App() {
           />
           <Route
             path="/dashboard/admin"
-            element={
-              <ProtectedRoute roles={['admin']}>
-                <DashboardPage />
-              </ProtectedRoute>
-            }
+            element={appPage(['admin'], <DashboardPage />)}
           />
           <Route
             path="/dashboard/coordinator"
-            element={
-              <ProtectedRoute roles={['coordinator']}>
-                <DashboardPage />
-              </ProtectedRoute>
-            }
+            element={appPage(['coordinator'], <DashboardPage />)}
           />
           <Route
             path="/dashboard/player"
-            element={
-              <ProtectedRoute roles={['player']}>
-                <DashboardPage />
-              </ProtectedRoute>
-            }
+            element={appPage(['player'], <DashboardPage />)}
           />
           <Route
             path="/dashboard/viewer"
-            element={
-              <ProtectedRoute roles={['viewer']}>
-                <DashboardPage />
-              </ProtectedRoute>
-            }
+            element={appPage(['viewer'], <DashboardPage />)}
           />
           <Route
             path="/players/me"
-            element={
-              <ProtectedRoute roles={['player']}>
-                <PlayerProfilePage />
-              </ProtectedRoute>
-            }
+            element={appPage(['player'], <PlayerProfilePage />)}
           />
           <Route
             path="/players"
-            element={
-              <ProtectedRoute roles={['admin', 'coordinator']}>
-                <PlayersListPage />
-              </ProtectedRoute>
-            }
+            element={appPage(['admin', 'coordinator'], <PlayersListPage />)}
           />
           <Route
             path="/players/:id"
-            element={
-              <ProtectedRoute roles={['admin', 'coordinator', 'player']}>
-                <PlayerDetailPage />
-              </ProtectedRoute>
-            }
+            element={appPage(
+              ['admin', 'coordinator', 'player'],
+              <PlayerDetailPage />,
+            )}
           />
-          <Route
-            path="/sports"
-            element={
-              <ProtectedRoute roles={['admin']}>
-                <SportsPage />
-              </ProtectedRoute>
-            }
-          />
+          <Route path="/sports" element={appPage(['admin'], <SportsPage />)} />
           <Route
             path="/teams"
-            element={
-              <ProtectedRoute
-                roles={['admin', 'coordinator', 'player', 'viewer']}
-              >
-                <TeamsPage />
-              </ProtectedRoute>
-            }
+            element={appPage(
+              ['admin', 'coordinator', 'player', 'viewer'],
+              <TeamsPage />,
+            )}
           />
           <Route
             path="/tournaments/new"
-            element={
-              <ProtectedRoute roles={['admin', 'coordinator']}>
-                <TournamentFormPage />
-              </ProtectedRoute>
-            }
+            element={appPage(['admin', 'coordinator'], <TournamentFormPage />)}
           />
           <Route
             path="/tournaments/:id/edit"
-            element={
-              <ProtectedRoute roles={['admin', 'coordinator']}>
-                <TournamentFormPage />
-              </ProtectedRoute>
-            }
+            element={appPage(['admin', 'coordinator'], <TournamentFormPage />)}
           />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

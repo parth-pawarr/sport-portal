@@ -33,14 +33,14 @@ export function SportForm({ sport, onSubmit, onCancel, error }) {
       />
       <div className="grid gap-1.5">
         <label
-          className="text-sm font-medium text-slate-700"
+          className="text-sm font-medium text-muted"
           htmlFor="scoring_type"
         >
           Scoring type
         </label>
         <select
           id="scoring_type"
-          className="rounded-lg border border-slate-300 px-3 py-2"
+          className="rounded-lg border border-input px-3 py-2"
           {...register('scoring_type')}
         >
           {scoringTypes.map((type) => (

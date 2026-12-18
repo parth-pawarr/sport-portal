@@ -3,19 +3,22 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '../../../components/ui/Button.jsx';
 import { Card } from '../../../components/ui/Card.jsx';
 import { getApiError } from '../../../lib/http.js';
-import { RoleNavigation } from '../../auth/components/RoleNavigation.jsx';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { listSports } from '../../sports/api.js';
 import { deleteTournament, listTournaments } from '../api.js';
 import { TournamentDeleteDialog } from '../components/TournamentDeleteDialog.jsx';
-import { TournamentTable } from '../components/TournamentTable.jsx';
 import { TournamentFilters } from '../components/TournamentFilters.jsx';
+import { PageHeader } from '../../../components/ui/PageHeader.jsx';
+import { SportTag } from '../../../components/ui/SportTag.jsx';
+import { StatusPill } from '../../../components/ui/StatusPill.jsx';
+import { EmptyState } from '../../../components/ui/EmptyState.jsx';
+import { Pagination } from '../../../components/ui/Pagination.jsx';
 
 const formats = ['knockout', 'round_robin', 'groups_knockout'];
 const statuses = ['draft', 'published', 'ongoing', 'completed'];
 const pageSize = 10;
 
-export function TournamentsPage({ showRoleNavigation = true }) {
+export function TournamentsPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const canManage = ['admin', 'coordinator'].includes(user.role);
@@ -80,19 +83,21 @@ export function TournamentsPage({ showRoleNavigation = true }) {
 
   return (
     <main className="mx-auto min-h-screen max-w-6xl px-5 py-10">
-      <Card>
-        {showRoleNavigation && <RoleNavigation />}
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-3xl font-bold text-ink">Tournaments</h1>
-          {canManage && (
+      <PageHeader
+        title="Tournaments"
+        description="Browse and manage tournament entries."
+        actions={
+          canManage && (
             <Link
               to="/tournaments/new"
-              className="rounded-lg bg-brand-600 px-4 py-2 font-semibold text-white"
+              className="inline-flex min-h-11 items-center rounded-lg bg-lime px-4 font-semibold text-navy hover:bg-lime-hover"
             >
               Create tournament
             </Link>
-          )}
-        </div>
+          )
+        }
+      />
+      <Card className="p-4 sm:p-5">
         <TournamentFilters
           filters={filters}
           sports={sports}
@@ -101,7 +106,7 @@ export function TournamentsPage({ showRoleNavigation = true }) {
           onChange={changeFilter}
         />
         {state === 'loading' && (
-          <p role="status" className="mt-5">
+          <p role="status" className="mt-5 text-muted">
             Loading tournaments…
           </p>
         )}
@@ -116,36 +121,59 @@ export function TournamentsPage({ showRoleNavigation = true }) {
           </div>
         )}
         {state === 'ready' && result.items.length === 0 && (
-          <p className="mt-5">No tournaments found.</p>
+          <EmptyState>No tournaments found.</EmptyState>
         )}
         {state === 'ready' && result.items.length > 0 && (
-          <TournamentTable
-            items={result.items}
-            canManage={canManage}
-            onEdit={(row) => navigate(`/tournaments/${row.id}/edit`)}
-            onDelete={setConfirming}
-          />
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {result.items.map((row, index) => (
+              <Card
+                key={row.id}
+                className={`border-t-4 p-5 ${['border-t-orange', 'border-t-lime', 'border-t-navy-3'][index % 3]}`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <SportTag>{row.sport?.name}</SportTag>
+                  <StatusPill status={row.status} />
+                </div>
+                <h2 className="mt-4 text-3xl">
+                  <Link
+                    className="hover:underline"
+                    to={`/tournaments/${row.id}`}
+                  >
+                    {row.name}
+                  </Link>
+                </h2>
+                <p className="mt-2 capitalize text-muted">
+                  {row.format.replaceAll('_', ' ')}
+                </p>
+                <p className="mt-1 text-sm text-muted">
+                  {row.start_date} – {row.end_date}
+                </p>
+                <p className="mt-3 font-semibold">
+                  {Number.isInteger(row.team_count) &&
+                    `${row.team_count} teams`}
+                </p>
+                {canManage && row.status === 'draft' && (
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <Button
+                      variant="secondary"
+                      onClick={() => navigate(`/tournaments/${row.id}/edit`)}
+                    >
+                      Edit
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      onClick={() => setConfirming(row)}
+                    >
+                      Delete
+                    </Button>
+                  </div>
+                )}
+              </Card>
+            ))}
+          </div>
         )}
         {state === 'ready' && (
-          <div className="mt-5 flex items-center gap-3">
-            <Button
-              variant="secondary"
-              disabled={page <= 1}
-              onClick={() => setPage(page - 1)}
-            >
-              Previous
-            </Button>
-            <span>
-              Page {page} of {pages}
-            </span>
-            <Button
-              variant="secondary"
-              disabled={page >= pages}
-              onClick={() => setPage(page + 1)}
-            >
-              Next
-            </Button>
-          </div>
+          <Pagination page={page} pages={pages} onPageChange={setPage} />
         )}
         {confirming && (
           <TournamentDeleteDialog

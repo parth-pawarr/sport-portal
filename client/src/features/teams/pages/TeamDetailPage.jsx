@@ -105,7 +105,7 @@ export function TeamDetailPage({ showRoleNavigation = true }) {
         {state === 'ready' && team && (
           <>
             <h1 className="mt-8 text-3xl font-bold text-ink">{team.name}</h1>
-            <p className="mt-2 text-slate-600">Sport: {team.sport?.name}</p>
+            <p className="mt-2 text-muted">Sport: {team.sport?.name}</p>
             {actionError && (
               <p role="alert" className="mt-4 text-red-700">
                 {actionError}

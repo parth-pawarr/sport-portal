@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { Button } from '../../../components/ui/Button.jsx';
 import { Card } from '../../../components/ui/Card.jsx';
 import { getApiError } from '../../../lib/http.js';
-import { RoleNavigation } from '../../auth/components/RoleNavigation.jsx';
 import {
   createSport,
   listSports,
@@ -10,6 +9,8 @@ import {
   updateSport,
 } from '../api.js';
 import { SportForm } from '../components/SportForm.jsx';
+import { PageHeader } from '../../../components/ui/PageHeader.jsx';
+import { DataTable } from '../../../components/ui/DataTable.jsx';
 
 export function SportsPage() {
   const [sports, setSports] = useState([]);
@@ -62,8 +63,10 @@ export function SportsPage() {
   return (
     <main className="mx-auto min-h-screen max-w-5xl px-5 py-10">
       <Card>
-        <RoleNavigation />
-        <h1 className="mt-8 text-3xl font-bold text-ink">Sports</h1>
+        <PageHeader
+          title="Sports"
+          description="Manage the sports available in the portal."
+        />
         <section
           className="mt-6 max-w-2xl"
           aria-label={editing ? 'Edit sport' : 'Add sport'}
@@ -102,45 +105,41 @@ export function SportsPage() {
           <p className="mt-6">No sports found.</p>
         )}
         {state === 'ready' && sports.length > 0 && (
-          <div className="mt-6 overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Scoring type</th>
-                  <th>Description</th>
-                  <th>Status</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sports.map((sport) => (
-                  <tr key={sport.id} className="border-t border-slate-200">
-                    <td className="py-3">{sport.name}</td>
-                    <td className="capitalize">{sport.scoring_type}</td>
-                    <td>{sport.description || '—'}</td>
-                    <td>{sport.active ? 'Active' : 'Inactive'}</td>
-                    <td className="py-3">
-                      <div className="flex gap-2">
-                        <Button
-                          variant="secondary"
-                          onClick={() => setEditing(sport)}
-                        >
-                          Edit
-                        </Button>
-                        <Button
-                          variant="secondary"
-                          onClick={() => toggle(sport)}
-                        >
-                          {sport.active ? 'Deactivate' : 'Activate'}
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            columns={[
+              { key: 'name', label: 'Name' },
+              { key: 'scoring_type', label: 'Scoring type' },
+              {
+                key: 'description',
+                label: 'Description',
+                render: (sport) => sport.description || '—',
+              },
+              {
+                key: 'status',
+                label: 'Status',
+                render: (sport) => (sport.active ? 'Active' : 'Inactive'),
+              },
+              {
+                key: 'actions',
+                label: 'Actions',
+                render: (sport) => (
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      variant="secondary"
+                      onClick={() => setEditing(sport)}
+                    >
+                      Edit
+                    </Button>
+                    <Button variant="secondary" onClick={() => toggle(sport)}>
+                      {sport.active ? 'Deactivate' : 'Activate'}
+                    </Button>
+                  </div>
+                ),
+              },
+            ]}
+            rows={sports}
+            getRowKey={(sport) => sport.id}
+          />
         )}
       </Card>
     </main>

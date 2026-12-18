@@ -31,15 +31,12 @@ export function TeamForm({ team, sports, onSubmit, onCancel, error }) {
         error={errors.name?.message}
       />
       <div className="grid gap-1.5">
-        <label
-          htmlFor="team-sport"
-          className="text-sm font-medium text-slate-700"
-        >
+        <label htmlFor="team-sport" className="text-sm font-medium text-muted">
           Sport
         </label>
         <select
           id="team-sport"
-          className="rounded-lg border border-slate-300 px-3 py-2"
+          className="rounded-lg border border-input px-3 py-2"
           {...register('sport_id')}
         >
           <option value="">Choose a sport</option>
