@@ -1,0 +1,51 @@
+import { EmptyState } from '../../../components/ui/EmptyState.jsx';
+import { StatusPill } from '../../../components/ui/StatusPill.jsx';
+
+function slotName(match, side) {
+  const team = side === 'home' ? match.teamA : match.teamB;
+  const source = side === 'home' ? match.home_source : match.away_source;
+  if (team?.name) return team.name;
+  if (match.is_bye && !source) return 'BYE';
+  return source || 'To be decided';
+}
+
+function sectionsFor(matches) {
+  const sections = new Map();
+  for (const match of matches) {
+    const title =
+      match.stage === 'group'
+        ? `Group ${match.group_label} · Round ${match.round}`
+        : `${match.stage === 'knockout' ? 'Knockout' : 'Round robin'} · Round ${match.round}`;
+    if (!sections.has(title)) sections.set(title, []);
+    sections.get(title).push(match);
+  }
+  return sections;
+}
+
+export function FixturesList({ matches }) {
+  if (!matches.length) return <EmptyState title="No fixtures yet" />;
+  return (
+    <div className="space-y-5">
+      {[...sectionsFor(matches)].map(([title, rows]) => (
+        <section key={title}>
+          <h3 className="mb-2 font-semibold text-ink">{title}</h3>
+          <ul className="divide-y divide-line rounded-lg border border-line">
+            {rows.map((match) => (
+              <li
+                key={match.id ?? match.match_no}
+                className="flex flex-wrap items-center gap-3 p-3"
+              >
+                <span className="text-sm text-muted">M{match.match_no}</span>
+                <span className="flex-1">
+                  {slotName(match, 'home')} vs {slotName(match, 'away')}
+                </span>
+                {match.is_bye && <span className="font-semibold">BYE</span>}
+                <StatusPill status={match.status} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}
