@@ -95,6 +95,34 @@ describe('FixturesSection', () => {
     expect(container.textContent).toContain('Teams: 2');
   });
 
+  it('shows Regenerate only when fixtures exist and confirms replacement', async () => {
+    listFixtures.mockResolvedValue([
+      {
+        id: 11,
+        stage: 'round_robin',
+        round: 1,
+        match_no: 1,
+        is_bye: false,
+        status: 'scheduled',
+      },
+    ]);
+    generateFixtures.mockResolvedValue([]);
+    await render(true);
+    expect(container.textContent).toContain('Regenerate');
+    const regenerate = [...container.querySelectorAll('button')].find(
+      (button) => button.textContent === 'Regenerate',
+    );
+    await click(regenerate);
+    expect(container.textContent).toContain('Regenerate fixtures?');
+    const confirm = [
+      ...container
+        .querySelector('[role="alertdialog"]')
+        .querySelectorAll('button'),
+    ].find((button) => button.textContent === 'Regenerate');
+    await click(confirm);
+    expect(generateFixtures).toHaveBeenCalledWith(9, { regenerate: true });
+  });
+
   it('shows the 409 error by code', async () => {
     listFixtures.mockResolvedValue([]);
     generateFixtures.mockRejectedValue({ code: 'FIXTURES_EXIST' });
