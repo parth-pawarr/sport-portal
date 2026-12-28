@@ -3,11 +3,13 @@ import { Op } from 'sequelize';
 const {
   sequelize,
   Match,
+  Player,
   Sport,
   Team,
   TeamMember,
   Tournament,
   TournamentTeam,
+  TournamentVenue,
   User,
   Venue,
 } = require('../models');
@@ -79,10 +81,19 @@ describe('development demo seed', () => {
         { transaction },
       );
       const options = {
-        departments: ['Mechanical', 'Computer', 'Civil', 'Electrical', 'E&TC'],
-        playersPerDept: 12,
-        seed: 70221,
-        extraTeams: 0,
+        departments: [
+          'Mechanical',
+          'Computer',
+          'Civil',
+          'Electrical',
+          'E&TC',
+          'MBA',
+          'Chemical',
+          'IT',
+        ],
+        playersPerDept: 40,
+        seed: 20261228,
+        extraTeams: 5,
       };
       const first = await seedDemo(
         options,
@@ -145,7 +156,57 @@ describe('development demo seed', () => {
       const descriptors = generateKnockout(
         entries.map((entry) => entry.team_id),
       );
+      await Match.destroy({
+        where: { tournament_id: knockout.id },
+        transaction,
+      });
       await Match.bulkCreate(toRows(descriptors, knockout.id), { transaction });
+      const tournamentIds = first.tournaments.map((row) => row.tournament.id);
+      await TournamentTeam.destroy({
+        where: {
+          team_id: seededTeamIds,
+          tournament_id: { [Op.notIn]: tournamentIds },
+        },
+        transaction,
+      });
+      const seededUsers = await User.findAll({
+        where: { email: { [Op.like]: '%@seed.example' } },
+        transaction,
+      });
+      const playerIds = (
+        await Player.findAll({
+          where: { user_id: seededUsers.map((row) => row.id) },
+          transaction,
+        })
+      ).map((row) => row.id);
+      await TeamMember.destroy({
+        where: {
+          player_id: playerIds,
+          team_id: { [Op.notIn]: seededTeamIds },
+        },
+        transaction,
+      });
+      const seededVenues = await Venue.findAll({
+        where: {
+          name: {
+            [Op.in]: [
+              'SEED Main Ground',
+              'SEED Practice Field',
+              'SEED Indoor Hall',
+              'SEED Court 1',
+              'SEED Court 2',
+            ],
+          },
+        },
+        transaction,
+      });
+      await TournamentVenue.destroy({
+        where: {
+          venue_id: seededVenues.map((row) => row.id),
+          tournament_id: { [Op.notIn]: tournamentIds },
+        },
+        transaction,
+      });
       const reset = await resetSeedDemo(transaction);
       expect(reset.deleted.matches).toBeGreaterThan(0);
       expect(
