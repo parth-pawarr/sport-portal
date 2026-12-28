@@ -8,10 +8,12 @@
   "type": "commonjs",
   "scripts": {
     "dev": "nodemon src/server.js",
-    "test": "node --env-file-if-exists=.env ./node_modules/vitest/vitest.mjs run",
+    "test": "node --env-file-if-exists=.env ./node_modules/vitest/vitest.mjs run --no-file-parallelism",
     "lint": "eslint .",
     "db:migrate": "sequelize-cli db:migrate",
-    "db:seed": "sequelize-cli db:seed:all"
+    "db:seed": "sequelize-cli db:seed:all",
+    "db:seed:demo": "node --env-file-if-exists=.env src/db/seed-demo/cli.js create",
+    "db:seed:demo:reset": "node --env-file-if-exists=.env src/db/seed-demo/cli.js reset"
   },
   "dependencies": {
     "bcrypt": "6.0.0",
