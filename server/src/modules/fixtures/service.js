@@ -77,10 +77,7 @@ async function generate(
       existing.some(
         (m) =>
           !m.is_bye &&
-          (m.status !== 'scheduled' ||
-            m.score_a != null ||
-            m.score_b != null ||
-            m.winner_team_id != null),
+          (m.status !== 'scheduled' || m.score_a != null || m.score_b != null),
       )
     ) {
       throw new AppError(

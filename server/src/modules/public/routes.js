@@ -6,9 +6,36 @@ const schema = require('./schema');
 
 function createPublicRouter() {
   const router = express.Router();
-  router.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 60, standardHeaders: 'draft-8', legacyHeaders: false, message: { error: { code: 'PUBLIC_RATE_LIMITED', message: 'Too many public requests', fields: {} } } }));
-  router.get('/tournaments', validate(schema.listSchema), controller.listTournaments);
-  router.get('/tournaments/:id', validate(schema.detailSchema), controller.getTournament);
+  router.use(
+    rateLimit({
+      windowMs: 15 * 60 * 1000,
+      limit: 60,
+      standardHeaders: 'draft-8',
+      legacyHeaders: false,
+      message: {
+        error: {
+          code: 'PUBLIC_RATE_LIMITED',
+          message: 'Too many public requests',
+          fields: {},
+        },
+      },
+    }),
+  );
+  router.get(
+    '/tournaments',
+    validate(schema.listSchema),
+    controller.listTournaments,
+  );
+  router.get(
+    '/tournaments/:id/fixtures',
+    validate(schema.fixturesSchema),
+    controller.getFixtures,
+  );
+  router.get(
+    '/tournaments/:id',
+    validate(schema.detailSchema),
+    controller.getTournament,
+  );
   router.get('/teams/:id', validate(schema.teamSchema), controller.getTeam);
   router.get('/venues', validate(schema.venuesSchema), controller.listVenues);
   return router;
