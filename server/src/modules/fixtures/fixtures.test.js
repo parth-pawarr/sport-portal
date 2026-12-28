@@ -58,7 +58,7 @@ describe('fixtures API', () => {
     expect(generated.status).toBe(201);
   });
 
-  it('generates fixtures, writes audit, and rejects a second generation', async () => {
+  it('returns generated matches and rejects a duplicate request', async () => {
     const coordinator = await makeUser('coordinator');
     const { tournament } = await fixtureTournament(coordinator);
     const generated = await request(app())
@@ -72,11 +72,27 @@ describe('fixtures API', () => {
     expect(generated.status).toBe(201);
     expect(generated.body.matches.length).toBeGreaterThan(0);
     expect(duplicate.body.error.code).toBe('FIXTURES_EXIST');
-    expect(
-      await AuditLog.count({
-        where: { action: 'fixtures.generate', entity_id: tournament.id },
+  });
+
+  it('writes audit metadata after fixture generation', async () => {
+    const coordinator = await makeUser('coordinator');
+    const { tournament } = await fixtureTournament(coordinator);
+    const response = await request(app())
+      .post(`/api/v1/tournaments/${tournament.id}/fixtures/generate`)
+      .set(auth(coordinator))
+      .send({ seed: 17 });
+    const audit = await AuditLog.findOne({
+      where: { action: 'fixtures.generate', entity_id: tournament.id },
+    });
+    expect(response.status).toBe(201);
+    expect(audit).toMatchObject({
+      user_id: coordinator.id,
+      entity: 'tournament',
+      new_value: expect.objectContaining({
+        seed: 17,
+        count: response.body.matches.length,
       }),
-    ).toBe(1);
+    });
   });
 
   it('returns the same fixtures for the same seed', async () => {

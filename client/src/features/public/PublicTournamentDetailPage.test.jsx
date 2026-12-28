@@ -42,7 +42,7 @@ const render = () =>
   );
 
 describe('PublicTournamentDetailPage', () => {
-  it('renders tournament details, team links and rules', async () => {
+  it('renders published tournament fixtures read-only', async () => {
     listPublicFixtures.mockResolvedValue([
       {
         stage: 'group',
