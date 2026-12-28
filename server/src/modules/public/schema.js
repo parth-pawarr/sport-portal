@@ -7,7 +7,13 @@ const list = z.object({
   params: empty,
   query: z.object({
     page: z.coerce.number().int().min(1).default(1),
-    limit: z.coerce.number().int().min(1).max(1000).default(20).transform((size) => Math.min(size, 50)),
+    limit: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(1000)
+      .default(20)
+      .transform((size) => Math.min(size, 50)),
     sport_id: id.optional(),
     sport: z.string().trim().max(80).optional(),
     status: z.enum(['published', 'ongoing', 'completed']).optional(),
@@ -19,4 +25,10 @@ function detail() {
   return z.object({ body: empty, params: z.object({ id }), query: empty });
 }
 
-module.exports = { listSchema: list, detailSchema: detail(), teamSchema: detail(), venuesSchema: venues };
+module.exports = {
+  listSchema: list,
+  detailSchema: detail(),
+  teamSchema: detail(),
+  fixturesSchema: detail(),
+  venuesSchema: venues,
+};

@@ -6,6 +6,7 @@ import { StatusPill } from '../../components/ui/StatusPill.jsx';
 import { getApiError } from '../../lib/http.js';
 import { getPublicTournament } from './api.js';
 import { PublicStates } from './PublicStates.jsx';
+import { PublicFixturesSection } from '../fixtures/components/PublicFixturesSection.jsx';
 
 export function PublicTournamentDetailPage() {
   const { id } = useParams();
@@ -105,6 +106,7 @@ export function PublicTournamentDetailPage() {
                 </Card>
               </div>
             </div>
+            <PublicFixturesSection tournamentId={id} />
           </>
         )}
       </PublicStates>

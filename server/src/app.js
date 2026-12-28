@@ -9,6 +9,7 @@ const { createSportsRouter } = require('./modules/sports/routes');
 const { createTeamsRouter } = require('./modules/teams/routes');
 const { createVenuesRouter } = require('./modules/venues/routes');
 const { createTournamentsRouter } = require('./modules/tournaments/routes');
+const { createFixturesRouter } = require('./modules/fixtures/routes');
 const { createPublicRouter } = require('./modules/public/routes');
 
 function createApp(env = process.env) {
@@ -33,6 +34,7 @@ function createApp(env = process.env) {
   app.use('/api/v1/teams', createTeamsRouter());
   app.use('/api/v1/venues', createVenuesRouter());
   app.use('/api/v1/tournaments', createTournamentsRouter());
+  app.use('/api/v1/tournaments', createFixturesRouter());
   app.use('/api/v1/public', createPublicRouter());
   app.use(errorHandler);
   return app;
