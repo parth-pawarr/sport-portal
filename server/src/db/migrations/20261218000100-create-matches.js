@@ -2,6 +2,14 @@
 
 module.exports = {
   async up(queryInterface, S) {
+    const existingTables = await queryInterface.showAllTables();
+    const matchesExist = existingTables.some(
+      (table) =>
+        String(
+          typeof table === 'string' ? table : table.tableName,
+        ).toLowerCase() === 'matches',
+    );
+    if (matchesExist) return;
     const fk = (model, allowNull = true, onDelete = 'RESTRICT') => ({
       type: S.BIGINT.UNSIGNED,
       allowNull,
@@ -68,9 +76,6 @@ module.exports = {
     await queryInterface.addIndex('matches', ['tournament_id', 'round'], {
       name: 'matches_round_index',
     });
-    await queryInterface.sequelize.query(
-      'ALTER TABLE `matches` ADD CONSTRAINT `matches_distinct_teams` CHECK (`team_a_id` IS NULL OR `team_b_id` IS NULL OR `team_a_id` <> `team_b_id`)',
-    );
   },
   async down(queryInterface) {
     await queryInterface.dropTable('matches');

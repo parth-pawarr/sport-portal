@@ -19,6 +19,18 @@ const formats = {
   groups_knockout: groupsKnockout,
 };
 
+function assertDistinctTeams(rows) {
+  if (
+    rows.some((row) => row.team_a_id != null && row.team_a_id === row.team_b_id)
+  ) {
+    throw new AppError(
+      400,
+      'INVALID_FIXTURE_PAIRING',
+      'A match cannot have the same team on both sides',
+    );
+  }
+}
+
 async function list(tournamentId, transaction) {
   return Match.findAll({
     where: { tournament_id: tournamentId },
@@ -104,6 +116,7 @@ async function generate(
         transaction,
       });
     const rows = toRows(descriptors, tournamentId);
+    assertDistinctTeams(rows);
     const created = [];
     for (const row of rows)
       created.push(await Match.create(row, { transaction }));
@@ -137,4 +150,4 @@ async function generate(
   });
 }
 
-module.exports = { generate, list };
+module.exports = { assertDistinctTeams, generate, list };

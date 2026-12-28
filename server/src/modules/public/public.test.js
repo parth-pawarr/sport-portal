@@ -129,6 +129,14 @@ afterEach(async () => {
 afterAll(() => sequelize.close());
 
 describe('public viewer routes', () => {
+  it('registers the public fixtures route for a published tournament', async () => {
+    const response = await request(app).get(
+      `/api/v1/public/tournaments/${visibleTournament.id}/fixtures`,
+    );
+    expect(response.status).toBe(200);
+    expect(response.body.matches).toEqual([]);
+  });
+
   it('returns whitelisted public fixtures only for published tournaments in authenticated order', async () => {
     const home = await Team.create({ name: 'Public Home', sport_id: sport.id });
     const away = await Team.create({ name: 'Public Away', sport_id: sport.id });

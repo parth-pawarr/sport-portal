@@ -50,8 +50,29 @@ describe('TournamentDetailPage', () => {
     container.remove();
   });
 
-  it('shows a published tournament and its teams and venues read-only to a player', async () => {
-    listFixtures.mockResolvedValue([]);
+  it('shows grouped fixtures, BYE and placeholder slots read-only to a player', async () => {
+    listFixtures.mockResolvedValue([
+      {
+        id: 1,
+        stage: 'group',
+        round: 1,
+        group_label: 'A',
+        match_no: 1,
+        home_source: 'Group A winner',
+        is_bye: true,
+        status: 'completed',
+      },
+      {
+        id: 2,
+        stage: 'knockout',
+        round: 2,
+        match_no: 2,
+        home_source: 'Winner of match 1',
+        away_source: 'Winner of match 2',
+        is_bye: false,
+        status: 'scheduled',
+      },
+    ]);
     getTournament.mockResolvedValue({
       id: 9,
       name: 'Spring Cup',
@@ -85,7 +106,10 @@ describe('TournamentDetailPage', () => {
     expect(container.textContent).not.toContain('Publish');
     expect(container.textContent).not.toContain('Add team');
     expect(container.textContent).toContain('Fixtures');
-    expect(container.textContent).toContain('No fixtures yet');
+    expect(container.textContent).toContain('Group A · Round 1');
+    expect(container.textContent).toContain('Knockout · Round 2');
+    expect(container.textContent).toContain('Group A winner');
+    expect(container.textContent).toContain('BYE');
     expect(container.textContent).not.toContain('Generate fixtures');
   });
 

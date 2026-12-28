@@ -54,6 +54,37 @@ describe('FixturesSection', () => {
     expect(container.textContent).not.toContain('Generate fixtures');
   });
 
+  it('groups matches and shows BYE and placeholder slots', async () => {
+    listFixtures.mockResolvedValue([
+      {
+        id: 1,
+        stage: 'group',
+        round: 1,
+        group_label: 'A',
+        match_no: 1,
+        home_source: 'Group A winner',
+        is_bye: true,
+        status: 'completed',
+      },
+      {
+        id: 2,
+        stage: 'knockout',
+        round: 2,
+        match_no: 2,
+        home_source: 'Winner of match 1',
+        away_source: 'Winner of match 2',
+        is_bye: false,
+        status: 'scheduled',
+      },
+    ]);
+    await render(false);
+    expect(container.textContent).toContain('Group A · Round 1');
+    expect(container.textContent).toContain('Knockout · Round 2');
+    expect(container.textContent).toContain('Group A winner');
+    expect(container.textContent).toContain('BYE');
+    expect(container.textContent).toContain('completed');
+  });
+
   it('shows Generate for Admin and Coordinator and confirms format and team count', async () => {
     listFixtures.mockResolvedValue([]);
     await render(true);

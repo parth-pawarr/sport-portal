@@ -43,6 +43,21 @@ async function fixtureTournament(user, teamCount = 4, format = 'knockout') {
 }
 
 describe('fixtures API', () => {
+  it('registers the authenticated fixture list and generation routes', async () => {
+    const admin = await makeUser();
+    const { tournament } = await fixtureTournament(admin);
+    const headers = auth(admin);
+    const listed = await request(app())
+      .get(`/api/v1/tournaments/${tournament.id}/fixtures`)
+      .set(headers);
+    const generated = await request(app())
+      .post(`/api/v1/tournaments/${tournament.id}/fixtures/generate`)
+      .set(headers)
+      .send({});
+    expect(listed.status).toBe(200);
+    expect(generated.status).toBe(201);
+  });
+
   it('generates fixtures, writes audit, and rejects a second generation', async () => {
     const coordinator = await makeUser('coordinator');
     const { tournament } = await fixtureTournament(coordinator);
@@ -124,7 +139,16 @@ describe('fixtures API', () => {
       .send({ regenerate: true });
     expect(blocked.body.error.code).toBe('FIXTURES_IN_PROGRESS');
     await Match.update(
-      { status: 'scheduled' },
+      { status: 'scheduled', score_a: 2 },
+      { where: { tournament_id: tournament.id } },
+    );
+    const scored = await request(app())
+      .post(url)
+      .set(auth(admin))
+      .send({ regenerate: true });
+    expect(scored.body.error.code).toBe('FIXTURES_IN_PROGRESS');
+    await Match.update(
+      { score_a: null, score_b: null },
       { where: { tournament_id: tournament.id } },
     );
     await Match.create({

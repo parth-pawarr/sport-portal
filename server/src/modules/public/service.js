@@ -160,7 +160,7 @@ async function listVenues() {
 }
 
 module.exports = {
-  getFixtures: getPublicFixtures,
+  getPublicFixtures,
   getTeam,
   getTournament,
   listTournaments,

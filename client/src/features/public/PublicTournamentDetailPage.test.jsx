@@ -43,7 +43,22 @@ const render = () =>
 
 describe('PublicTournamentDetailPage', () => {
   it('renders tournament details, team links and rules', async () => {
-    listPublicFixtures.mockResolvedValue([]);
+    listPublicFixtures.mockResolvedValue([
+      {
+        stage: 'group',
+        round_number: 1,
+        group_name: 'A',
+        match_number: 1,
+        home_team_name: null,
+        away_team_name: null,
+        home_source: 'Group A winner',
+        away_source: null,
+        status: 'scheduled',
+        is_bye: true,
+        scheduled_at: null,
+        venue_name: null,
+      },
+    ]);
     getPublicTournament.mockResolvedValue({
       name: 'Spring Cup',
       sport: 'Football',
@@ -65,7 +80,9 @@ describe('PublicTournamentDetailPage', () => {
     expect(container.textContent).toContain('Main Ground');
     expect(container.textContent).toContain('goal_difference');
     expect(container.textContent).toContain('Fixtures');
-    expect(container.textContent).toContain('No fixtures yet');
+    expect(container.textContent).toContain('Group A · Round 1');
+    expect(container.textContent).toContain('Group A winner');
+    expect(container.textContent).toContain('BYE');
     expect(container.textContent).not.toContain('Generate fixtures');
   });
 
