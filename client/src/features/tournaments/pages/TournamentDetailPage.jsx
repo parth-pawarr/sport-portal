@@ -7,6 +7,7 @@ import { RoleNavigation } from '../../auth/components/RoleNavigation.jsx';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { listTeams } from '../../teams/api.js';
 import { listVenues } from '../../venues/api.js';
+import { FixturesSection } from '../../fixtures/components/FixturesSection.jsx';
 import {
   addTournamentTeam,
   getTournament,
@@ -159,6 +160,7 @@ export function TournamentDetailPage({ showRoleNavigation = true }) {
                 )
               }
             />
+            <FixturesSection tournament={tournament} canManage={canManage} />
           </>
         )}
         <Link

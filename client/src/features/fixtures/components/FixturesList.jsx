@@ -3,8 +3,11 @@ import { StatusPill } from '../../../components/ui/StatusPill.jsx';
 
 function slotName(match, side) {
   const team = side === 'home' ? match.teamA : match.teamB;
+  const publicName =
+    side === 'home' ? match.home_team_name : match.away_team_name;
   const source = side === 'home' ? match.home_source : match.away_source;
   if (team?.name) return team.name;
+  if (publicName) return publicName;
   if (match.is_bye && !source) return 'BYE';
   return source || 'To be decided';
 }
@@ -12,10 +15,12 @@ function slotName(match, side) {
 function sectionsFor(matches) {
   const sections = new Map();
   for (const match of matches) {
+    const round = match.round_number ?? match.round;
+    const group = match.group_name ?? match.group_label;
     const title =
       match.stage === 'group'
-        ? `Group ${match.group_label} · Round ${match.round}`
-        : `${match.stage === 'knockout' ? 'Knockout' : 'Round robin'} · Round ${match.round}`;
+        ? `${group ? `Group ${group} · ` : ''}Round ${round}`
+        : `${match.stage === 'knockout' ? 'Knockout' : 'Round robin'} · Round ${round}`;
     if (!sections.has(title)) sections.set(title, []);
     sections.get(title).push(match);
   }
@@ -35,7 +40,9 @@ export function FixturesList({ matches }) {
                 key={match.id ?? match.match_no}
                 className="flex flex-wrap items-center gap-3 p-3"
               >
-                <span className="text-sm text-muted">M{match.match_no}</span>
+                <span className="text-sm text-muted">
+                  M{match.match_number ?? match.match_no}
+                </span>
                 <span className="flex-1">
                   {slotName(match, 'home')} vs {slotName(match, 'away')}
                 </span>

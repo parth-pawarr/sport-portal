@@ -1,0 +1,90 @@
+import { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { FixturesSection } from './FixturesSection.jsx';
+import { generateFixtures, listFixtures } from '../api.js';
+
+vi.mock('../api.js', () => ({
+  fixtureErrorMessage: (error) =>
+    error.code === 'FIXTURES_EXIST'
+      ? 'Fixtures already exist. Choose Regenerate to replace them.'
+      : 'Fixture request failed.',
+  generateFixtures: vi.fn(),
+  listFixtures: vi.fn(),
+  listPublicFixtures: vi.fn(),
+}));
+
+let root;
+let container;
+const tournament = {
+  id: 9,
+  format: 'round_robin',
+  teams: [{ id: 1 }, { id: 2 }],
+};
+const render = async (canManage = true) => {
+  await act(async () =>
+    root.render(
+      <FixturesSection tournament={tournament} canManage={canManage} />,
+    ),
+  );
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
+};
+const click = async (button) =>
+  act(async () =>
+    button.dispatchEvent(new MouseEvent('click', { bubbles: true })),
+  );
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  container = document.createElement('div');
+  document.body.append(container);
+  root = createRoot(container);
+});
+afterEach(async () => {
+  await act(async () => root.unmount());
+  container.remove();
+});
+
+describe('FixturesSection', () => {
+  it('shows the list to every role and hides generation controls from players', async () => {
+    listFixtures.mockResolvedValue([]);
+    await render(false);
+    expect(container.textContent).toContain('Fixtures');
+    expect(container.textContent).toContain('No fixtures yet');
+    expect(container.textContent).not.toContain('Generate fixtures');
+  });
+
+  it('shows Generate for Admin and Coordinator and confirms format and team count', async () => {
+    listFixtures.mockResolvedValue([]);
+    await render(true);
+    expect(container.textContent).toContain('Generate fixtures');
+    await click(container.querySelector('button'));
+    expect(container.querySelector('[role="alertdialog"]')).toBeTruthy();
+    expect(container.textContent).toContain('round robin');
+    expect(container.textContent).toContain('Teams: 2');
+  });
+
+  it('shows the 409 error by code', async () => {
+    listFixtures.mockResolvedValue([]);
+    generateFixtures.mockRejectedValue({ code: 'FIXTURES_EXIST' });
+    await render(true);
+    await click(container.querySelector('button'));
+    const confirm = [...container.querySelectorAll('button')].find(
+      (button) => button.textContent === 'Generate',
+    );
+    await click(confirm);
+    expect(container.textContent).toContain(
+      'Fixtures already exist. Choose Regenerate to replace them.',
+    );
+  });
+
+  it('shows a retryable error state', async () => {
+    listFixtures
+      .mockRejectedValueOnce({ code: 'NETWORK_ERROR' })
+      .mockResolvedValueOnce([]);
+    await render(false);
+    expect(container.textContent).toContain('Fixture request failed.');
+    await click(container.querySelector('button'));
+    expect(container.textContent).toContain('No fixtures yet');
+  });
+});
