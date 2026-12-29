@@ -55,8 +55,8 @@ describe('PublicTournamentDetailPage', () => {
         away_source: null,
         status: 'scheduled',
         is_bye: true,
-        scheduled_at: null,
-        venue_name: null,
+        scheduled_at: '2027-01-10T04:30:00.000Z',
+        venue_name: 'Main Ground',
       },
     ]);
     getPublicTournament.mockResolvedValue({
@@ -83,6 +83,8 @@ describe('PublicTournamentDetailPage', () => {
     expect(container.textContent).toContain('Group A · Round 1');
     expect(container.textContent).toContain('Group A winner');
     expect(container.textContent).toContain('BYE');
+    expect(container.textContent).toContain('Main Ground');
+    expect(container.textContent).toContain('10 Jan 2027');
     expect(container.textContent).not.toContain('Generate fixtures');
   });
 

@@ -3,6 +3,8 @@ import { Button } from '../../../components/ui/Button.jsx';
 import { Card } from '../../../components/ui/Card.jsx';
 import { FixturesList } from './FixturesList.jsx';
 import { fixtureErrorMessage, generateFixtures, listFixtures } from '../api.js';
+import { MatchScheduleDialog } from '../../scheduling/components/MatchScheduleDialog.jsx';
+import { SchedulePanel } from '../../scheduling/components/SchedulePanel.jsx';
 
 export function FixturesSection({ tournament, canManage }) {
   const [matches, setMatches] = useState([]);
@@ -12,6 +14,7 @@ export function FixturesSection({ tournament, canManage }) {
   const [confirming, setConfirming] = useState(false);
   const [regenerate, setRegenerate] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [editingMatch, setEditingMatch] = useState(null);
   const load = useCallback(async () => {
     setState('loading');
     setError('');
@@ -88,8 +91,19 @@ export function FixturesSection({ tournament, canManage }) {
       )}
       {state === 'ready' && (
         <div className="mt-4">
-          <FixturesList matches={matches} />
+          <FixturesList
+            matches={matches}
+            canEditSchedule={canManage}
+            onEditSchedule={setEditingMatch}
+          />
         </div>
+      )}
+      {canManage && state === 'ready' && (
+        <SchedulePanel
+          tournament={tournament}
+          matches={matches}
+          onScheduleChanged={load}
+        />
       )}
       {error && state === 'ready' && (
         <p className="mt-3 text-red-700" role="alert">
@@ -137,6 +151,16 @@ export function FixturesSection({ tournament, canManage }) {
             </div>
           </div>
         </div>
+      )}
+      {editingMatch && (
+        <MatchScheduleDialog
+          match={editingMatch}
+          venues={(tournament.venues ?? []).filter(
+            (venue) => venue.active !== false,
+          )}
+          onClose={() => setEditingMatch(null)}
+          onSaved={load}
+        />
       )}
     </Card>
   );

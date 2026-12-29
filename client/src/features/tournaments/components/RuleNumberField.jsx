@@ -1,6 +1,13 @@
 import { TextField } from '../../../components/ui/TextField.jsx';
 
-export function RuleNumberField({ label, value, required, min = 1, onChange }) {
+export function RuleNumberField({
+  label,
+  value,
+  required,
+  min = 1,
+  max,
+  onChange,
+}) {
   return (
     <div>
       <TextField
@@ -8,6 +15,7 @@ export function RuleNumberField({ label, value, required, min = 1, onChange }) {
         label={label}
         type="number"
         min={min}
+        max={max}
         value={value ?? ''}
         onChange={(event) =>
           onChange(

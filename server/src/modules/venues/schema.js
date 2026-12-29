@@ -24,7 +24,13 @@ const getSchema = z.object({ body: noBody, params: idParams, query: noQuery });
 const createSchema = z.object({
   params: noParams,
   query: noQuery,
-  body: z.object({ name, type, location, notes }),
+  body: z.object({
+    name,
+    type,
+    location,
+    notes,
+    active: z.boolean().optional(),
+  }),
 });
 const updateSchema = z.object({
   params: idParams,
@@ -35,6 +41,7 @@ const updateSchema = z.object({
       type: type.optional(),
       location,
       notes,
+      active: z.boolean().optional(),
     })
     .refine(
       (values) => Object.keys(values).length > 0,

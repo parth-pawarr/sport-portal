@@ -18,6 +18,8 @@ describe('FixturesList', () => {
             teamA: { name: 'Falcons' },
             teamB: { name: 'Owls' },
             status: 'scheduled',
+            scheduled_at: '2027-01-10T04:30:00.000Z',
+            venue: { name: 'Main Ground' },
           },
           {
             id: 2,
@@ -34,6 +36,8 @@ describe('FixturesList', () => {
     expect(screen.getByText('Group A · Round 1')).toBeTruthy();
     expect(screen.getByText('Falcons vs Owls')).toBeTruthy();
     expect(screen.getByText('Group A winner vs BYE')).toBeTruthy();
+    expect(screen.getByText(/Main Ground/)).toBeTruthy();
+    expect(screen.getByText('Not scheduled')).toBeTruthy();
   });
   it('shows the empty state', () => {
     render(<FixturesList matches={[]} />);

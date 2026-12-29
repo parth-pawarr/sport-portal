@@ -13,7 +13,13 @@ export function VenueForm({ venue, onSubmit, onCancel, error }) {
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(venueSchema),
-    defaultValues: { name: '', type: 'ground', location: '', notes: '' },
+    defaultValues: {
+      name: '',
+      type: 'ground',
+      location: '',
+      notes: '',
+      active: true,
+    },
   });
 
   useEffect(() => {
@@ -22,6 +28,7 @@ export function VenueForm({ venue, onSubmit, onCancel, error }) {
       type: venue?.type ?? 'ground',
       location: venue?.location ?? '',
       notes: venue?.notes ?? '',
+      active: venue?.active ?? true,
     });
   }, [venue, reset]);
 
@@ -60,6 +67,10 @@ export function VenueForm({ venue, onSubmit, onCancel, error }) {
         {...register('notes')}
         error={errors.notes?.message}
       />
+      <label className="flex items-center gap-2 text-sm font-medium">
+        <input type="checkbox" {...register('active')} />
+        Active for match scheduling
+      </label>
       {error && (
         <p role="alert" className="text-red-700">
           {error}
