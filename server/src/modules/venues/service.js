@@ -3,7 +3,7 @@ const {
   ForeignKeyConstraintError,
   UniqueConstraintError,
 } = require('sequelize');
-const { Venue } = require('../../db/models');
+const { sequelize, Venue } = require('../../db/models');
 const { AppError } = require('../../middleware/AppError');
 
 const duplicateError = () =>
@@ -43,14 +43,20 @@ async function create(values) {
 }
 
 async function update(id, values) {
-  const venue = await getById(id);
-  try {
-    await venue.update(values);
-    return venue;
-  } catch (error) {
-    if (error instanceof UniqueConstraintError) throw duplicateError();
-    throw error;
-  }
+  return sequelize.transaction(async (transaction) => {
+    const venue = await Venue.findByPk(id, {
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+    if (!venue) throw new AppError(404, 'VENUE_NOT_FOUND', 'Venue not found');
+    try {
+      await venue.update(values, { transaction });
+      return venue;
+    } catch (error) {
+      if (error instanceof UniqueConstraintError) throw duplicateError();
+      throw error;
+    }
+  });
 }
 
 async function remove(id) {

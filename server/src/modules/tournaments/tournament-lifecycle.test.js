@@ -49,11 +49,7 @@ describe('tournament assignments and publishing API', () => {
     expect(duplicate.body.error.code).toBe('TEAM_ALREADY_IN_TOURNAMENT');
     expect(removedTeam.status).toBe(204);
     expect(missing.body.error.fields.missing).toEqual(
-      expect.arrayContaining([
-        'at least 2 teams',
-        'at least 1 venue',
-        'rules.match_duration_minutes',
-      ]),
+      expect.arrayContaining(['at least 2 teams', 'at least 1 venue']),
     );
     expect(hiddenDraft.status).toBe(404);
     expect(staffDraft.status).toBe(200);

@@ -3,7 +3,7 @@ const { getRuleDefaults, tieBreaks } = require('./defaults');
 
 const nonnegative = z.number().int().min(0);
 const positive = z.number().int().positive();
-const nullablePositive = positive.nullable();
+const nullablePositive = positive.max(1440).nullable();
 const pointsSchema = z
   .object({
     win: nonnegative,
@@ -49,6 +49,8 @@ const rulesSchema = z
     round_robin_legs: z.number().int().min(1).max(2).default(1),
     teams_advancing_per_group: positive,
     match_duration_minutes: nullablePositive,
+    break_minutes_between_matches: positive.max(1440).default(15),
+    team_rest_minutes: positive.max(10080).default(60),
     cricket_overs_per_innings: nullablePositive,
     volleyball_sets_to_win: nullablePositive,
     volleyball_points_per_set: nullablePositive,

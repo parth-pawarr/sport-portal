@@ -128,8 +128,9 @@ All venue routes require a bearer token. List requests accept `page` (default
 | DELETE | `/api/v1/venues/:id` | Admin              | Delete a venue             |
 
 Venue names are unique and limited to 100 characters. `location` is limited
-to 200 characters and `notes` to 500. A venue in use by a tournament cannot
-be deleted because the foreign key restricts deletion.
+to 200 characters and `notes` to 500. `active` controls whether a venue can be
+selected for new match schedules. A venue in use by a tournament cannot be
+deleted because the foreign key restricts deletion.
 
 ## Tournaments
 
@@ -154,8 +155,25 @@ all statuses. Players and Viewers only see `published`, `ongoing`, and
 Publishing failures use `409 TOURNAMENT_NOT_READY` with a `fields.missing`
 array identifying each unmet requirement. Drafts are hidden from Players and
 Viewers. The proposal defaults are stored in each tournament's editable JSON
-rules object; undecided match durations, cricket overs, and kabaddi match
-lengths are left null and must be set before publication.
+rules object. Scheduling defaults are 60 minutes per match, 15 minutes of
+venue turnover, and 60 minutes of team rest; cricket overs and kabaddi match
+lengths remain sport-specific editable values.
+
+## Match scheduling
+
+Scheduling requests use local date and time values in `INSTITUTE_TIME_ZONE`
+(default `Asia/Kolkata`). Stored `scheduled_at` values and API responses are
+UTC. Preview is read-only. Apply recomputes inside one transaction and locks
+the selected venues and involved teams.
+
+| Method | Endpoint                                   | Access             | Purpose                                              |
+| ------ | ------------------------------------------ | ------------------ | ---------------------------------------------------- |
+| POST   | `/api/v1/tournaments/:id/schedule/preview` | Admin, Coordinator | Preview proposed slots and unscheduled reasons       |
+| POST   | `/api/v1/tournaments/:id/schedule/apply`   | Admin, Coordinator | Recompute and save a schedule                        |
+| PATCH  | `/api/v1/matches/:matchId/schedule`        | Admin, Coordinator | Move a scheduled match to an active tournament venue |
+| DELETE | `/api/v1/tournaments/:id/schedule`         | Admin, Coordinator | Clear venue and time on scheduled matches            |
+
+Preview and apply accept `{start_date,end_date,daily_start_time,daily_end_time,venue_ids,skip_dates?,match_duration_minutes?,break_minutes_between_matches?,team_rest_minutes?,overwrite?}`. `overwrite` defaults to false. Invalid or inactive tournament venues return `400 INVALID_VENUES`; write conflicts return `409 SCHEDULE_CONFLICT` with details. Every schedule write records an audit row.
 
 ## Complete endpoint contract index
 

@@ -85,5 +85,7 @@ describe('TournamentFormPage', () => {
       'Required before publishing; no default has been decided.',
     );
     expect(container.textContent).toContain('Points: win');
+    expect(container.textContent).toContain('Break between matches (minutes)');
+    expect(container.textContent).toContain('Team rest (minutes)');
   });
 });

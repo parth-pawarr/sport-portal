@@ -52,6 +52,7 @@ describe('FixturesSection', () => {
     expect(container.textContent).toContain('Fixtures');
     expect(container.textContent).toContain('No fixtures yet');
     expect(container.textContent).not.toContain('Generate fixtures');
+    expect(container.textContent).not.toContain('Schedule');
   });
 
   it('groups matches and shows BYE and placeholder slots', async () => {
@@ -85,10 +86,32 @@ describe('FixturesSection', () => {
     expect(container.textContent).toContain('completed');
   });
 
+  it('lets staff open the per-match schedule editor', async () => {
+    listFixtures.mockResolvedValue([
+      {
+        id: 22,
+        match_no: 1,
+        stage: 'round_robin',
+        round: 1,
+        is_bye: false,
+        status: 'scheduled',
+      },
+    ]);
+    await render(true);
+    await click(
+      [...container.querySelectorAll('button')].find(
+        (button) => button.textContent === 'Edit time and venue',
+      ),
+    );
+    expect(container.textContent).toContain('Local date and time');
+    expect(container.textContent).toContain('Save schedule');
+  });
+
   it('shows Generate for Admin and Coordinator and confirms format and team count', async () => {
     listFixtures.mockResolvedValue([]);
     await render(true);
     expect(container.textContent).toContain('Generate fixtures');
+    expect(container.textContent).toContain('Schedule');
     await click(container.querySelector('button'));
     expect(container.querySelector('[role="alertdialog"]')).toBeTruthy();
     expect(container.textContent).toContain('round robin');

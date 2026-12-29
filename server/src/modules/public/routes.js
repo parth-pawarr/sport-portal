@@ -1,5 +1,5 @@
 const express = require('express');
-const { rateLimit } = require('express-rate-limit');
+const { rateLimit, MemoryStore } = require('express-rate-limit');
 const { validate } = require('../../middleware/validate');
 const controller = require('./controller');
 const schema = require('./schema');
@@ -10,6 +10,7 @@ function createPublicRouter() {
     rateLimit({
       windowMs: 15 * 60 * 1000,
       limit: 60,
+      store: new MemoryStore(),
       standardHeaders: 'draft-8',
       legacyHeaders: false,
       message: {

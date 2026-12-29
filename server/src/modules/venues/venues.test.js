@@ -111,6 +111,10 @@ describe('venues API', () => {
       .patch(`/api/v1/venues/${created.body.venue.id}`)
       .set(headers)
       .send({ location: 'West campus' });
+    const deactivated = await request(app)
+      .patch(`/api/v1/venues/${created.body.venue.id}`)
+      .set(headers)
+      .send({ active: false });
     expect(created.status).toBe(201);
     expect(duplicate.status).toBe(409);
     expect(invalid.status).toBe(400);
@@ -118,6 +122,7 @@ describe('venues API', () => {
     expect(invalidLengths.body.error.fields).toHaveProperty('body.location');
     expect(invalidLengths.body.error.fields).toHaveProperty('body.notes');
     expect(updated.body.venue.location).toBe('West campus');
+    expect(deactivated.body.venue.active).toBe(false);
   });
 
   it('denies player creation and player or Coordinator deletion', async () => {

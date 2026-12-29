@@ -65,7 +65,24 @@ export function RulesEditor({ rules, sportType, format, onChange }) {
           label="Match duration (minutes)"
           value={rules.match_duration_minutes}
           required
+          max={1440}
           onChange={(value) => setRule('match_duration_minutes', value)}
+        />
+        <RuleNumberField
+          label="Break between matches (minutes)"
+          value={rules.break_minutes_between_matches ?? 15}
+          min={1}
+          max={1440}
+          onChange={(value) =>
+            setRule('break_minutes_between_matches', value ?? 15)
+          }
+        />
+        <RuleNumberField
+          label="Team rest (minutes)"
+          value={rules.team_rest_minutes ?? 60}
+          min={1}
+          max={10080}
+          onChange={(value) => setRule('team_rest_minutes', value ?? 60)}
         />
         {sportType === 'cricket' && (
           <RuleNumberField

@@ -5,4 +5,5 @@ export const venueSchema = z.object({
   type: z.enum(['ground', 'court']),
   location: z.string().trim().max(200),
   notes: z.string().trim().max(500),
+  active: z.boolean(),
 });

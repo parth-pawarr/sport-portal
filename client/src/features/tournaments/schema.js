@@ -39,6 +39,13 @@ export const rulesSchema = z
     group_size: z.number().int().min(3).max(5),
     teams_advancing_per_group: z.number().int().positive(),
     match_duration_minutes: positiveOrEmpty,
+    break_minutes_between_matches: z
+      .number()
+      .int()
+      .positive()
+      .max(1440)
+      .default(15),
+    team_rest_minutes: z.number().int().positive().max(10080).default(60),
     cricket_overs_per_innings: positiveOrEmpty,
     volleyball_sets_to_win: positiveOrEmpty,
     volleyball_points_per_set: positiveOrEmpty,

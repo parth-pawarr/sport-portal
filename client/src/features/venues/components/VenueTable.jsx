@@ -11,6 +11,11 @@ export function VenueTable({ venues, canManage, isAdmin, onEdit, onDelete }) {
       render: (venue) => venue.location || '—',
     },
     { key: 'notes', label: 'Notes', render: (venue) => venue.notes || '—' },
+    {
+      key: 'active',
+      label: 'Scheduling',
+      render: (venue) => (venue.active ? 'Active' : 'Inactive'),
+    },
   ];
   if (canManage)
     columns.push({

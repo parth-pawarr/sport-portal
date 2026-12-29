@@ -17,6 +17,7 @@ function defineVenue(sequelize) {
       type: { type: DataTypes.ENUM('ground', 'court'), allowNull: false },
       location: { type: DataTypes.STRING(200), allowNull: true },
       notes: { type: DataTypes.STRING(500), allowNull: true },
+      active: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
     },
     { tableName: 'venues', timestamps: true, underscored: true },
   );
