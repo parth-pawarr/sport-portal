@@ -36,6 +36,10 @@ const attributes = [
   'status_reason',
   'is_bye',
   'decided_by',
+  'winner_team_id',
+  'result_type',
+  'next_match_id',
+  'next_slot',
 ];
 
 async function find(id, transaction, lock = false) {
@@ -82,6 +86,10 @@ function serialize(match) {
     status_reason: row.status_reason,
     is_bye: row.is_bye,
     decided_by: row.decided_by,
+    winner_team_id: row.winner_team_id,
+    result_type: row.result_type,
+    next_match_id: row.next_match_id,
+    next_slot: row.next_slot,
     sport_type: row.tournament.sport.scoring_type,
   };
 }

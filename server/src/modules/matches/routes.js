@@ -40,6 +40,27 @@ function createMatchesRouter() {
     validate(schema.cancelSchema),
     controller.cancel,
   );
+  router.post(
+    '/:matchId/complete',
+    authenticate,
+    requireRole('admin', 'coordinator'),
+    validate(schema.completeSchema),
+    controller.complete,
+  );
+  router.post(
+    '/:matchId/walkover',
+    authenticate,
+    requireRole('admin', 'coordinator'),
+    validate(schema.walkoverSchema),
+    controller.walkover,
+  );
+  router.patch(
+    '/:matchId/correct',
+    authenticate,
+    requireRole('admin', 'coordinator'),
+    validate(schema.correctSchema),
+    controller.correct,
+  );
   return router;
 }
 module.exports = { createMatchesRouter };

@@ -1,4 +1,5 @@
 const service = require('./service');
+const completionService = require('./completionService');
 
 const wrap = (fn) => (req, res, next) =>
   Promise.resolve(fn(req, res)).catch(next);
@@ -46,5 +47,41 @@ const cancel = wrap(async (req, res) =>
     ),
   }),
 );
+const complete = wrap(async (req, res) =>
+  res.json({
+    match: await completionService.complete(
+      req.validated.params.matchId,
+      req.validated.body,
+      req.user.id,
+    ),
+  }),
+);
+const walkover = wrap(async (req, res) =>
+  res.json({
+    match: await completionService.walkover(
+      req.validated.params.matchId,
+      req.validated.body,
+      req.user.id,
+    ),
+  }),
+);
+const correct = wrap(async (req, res) =>
+  res.json({
+    match: await completionService.correct(
+      req.validated.params.matchId,
+      req.validated.body,
+      req.user.id,
+    ),
+  }),
+);
 
-module.exports = { abandon, cancel, get, start, updateScore };
+module.exports = {
+  abandon,
+  cancel,
+  complete,
+  correct,
+  get,
+  start,
+  updateScore,
+  walkover,
+};

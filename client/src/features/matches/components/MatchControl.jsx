@@ -1,10 +1,20 @@
 import { useEffect, useState } from 'react';
 import { Button } from '../../../components/ui/Button.jsx';
-import { changeMatchStatus, startMatch, updateScore } from '../api.js';
+import {
+  changeMatchStatus,
+  completeMatch,
+  correctMatch,
+  startMatch,
+  updateScore,
+  walkoverMatch,
+} from '../api.js';
 import { PointsEditor } from './PointsEditor.jsx';
 import { CricketEditor } from './CricketEditor.jsx';
 import { VolleyballEditor } from './VolleyballEditor.jsx';
 import { ReasonDialog } from './ReasonDialog.jsx';
+import { CompletionPanel } from './CompletionPanel.jsx';
+import { WalkoverDialog } from './WalkoverDialog.jsx';
+import { CorrectionPanel } from './CorrectionPanel.jsx';
 
 function initialScore(match) {
   if (match.score_detail) return match.score_detail;
@@ -21,9 +31,44 @@ function initialScore(match) {
   return { home_points: 0, away_points: 0 };
 }
 
+function SportEditor({ match, score, setScore, busy }) {
+  if (['football', 'kabaddi'].includes(match.sport_type)) {
+    return (
+      <PointsEditor
+        value={score}
+        onChange={setScore}
+        match={match}
+        disabled={busy}
+      />
+    );
+  }
+  if (match.sport_type === 'cricket') {
+    return (
+      <CricketEditor
+        value={score}
+        onChange={setScore}
+        match={match}
+        disabled={busy}
+      />
+    );
+  }
+  if (match.sport_type === 'volleyball') {
+    return (
+      <VolleyballEditor
+        value={score}
+        onChange={setScore}
+        match={match}
+        disabled={busy}
+      />
+    );
+  }
+  return null;
+}
+
 export function MatchControl({ match, setMatch, onError }) {
   const [score, setScore] = useState(() => initialScore(match));
   const [dialogAction, setDialogAction] = useState(null);
+  const [walkoverOpen, setWalkoverOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -41,13 +86,6 @@ export function MatchControl({ match, setMatch, onError }) {
       setBusy(false);
     }
   };
-
-  const handleConfirmReason = (reason) =>
-    submit(async () => {
-      const saved = await changeMatchStatus(match.id, dialogAction, reason);
-      setMatch(saved);
-      setDialogAction(null);
-    });
 
   return (
     <section
@@ -68,6 +106,13 @@ export function MatchControl({ match, setMatch, onError }) {
           <Button
             variant="secondary"
             disabled={busy}
+            onClick={() => setWalkoverOpen(true)}
+          >
+            Declare walkover
+          </Button>
+          <Button
+            variant="secondary"
+            disabled={busy}
             onClick={() => setDialogAction('cancel')}
           >
             Cancel match
@@ -77,30 +122,12 @@ export function MatchControl({ match, setMatch, onError }) {
       {match.status === 'live' && (
         <>
           <div className="mt-4">
-            {['football', 'kabaddi'].includes(match.sport_type) && (
-              <PointsEditor
-                value={score}
-                onChange={setScore}
-                match={match}
-                disabled={busy}
-              />
-            )}
-            {match.sport_type === 'cricket' && (
-              <CricketEditor
-                value={score}
-                onChange={setScore}
-                match={match}
-                disabled={busy}
-              />
-            )}
-            {match.sport_type === 'volleyball' && (
-              <VolleyballEditor
-                value={score}
-                onChange={setScore}
-                match={match}
-                disabled={busy}
-              />
-            )}
+            <SportEditor
+              match={match}
+              score={score}
+              setScore={setScore}
+              busy={busy}
+            />
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
             <Button
@@ -121,9 +148,46 @@ export function MatchControl({ match, setMatch, onError }) {
               Abandon match
             </Button>
           </div>
+          <CompletionPanel
+            match={match}
+            busy={busy}
+            onOpenWalkover={() => setWalkoverOpen(true)}
+            onComplete={(payload) =>
+              submit(async () =>
+                setMatch(
+                  await completeMatch(match.id, {
+                    ...payload,
+                    score_detail: score,
+                  }),
+                ),
+              )
+            }
+          />
         </>
       )}
-      {['abandoned', 'cancelled'].includes(match.status) && (
+      {match.status === 'completed' && (
+        <>
+          <div className="mt-4">
+            <SportEditor
+              match={match}
+              score={score}
+              setScore={setScore}
+              busy={busy}
+            />
+          </div>
+          <CorrectionPanel
+            match={match}
+            score={score}
+            busy={busy}
+            onCorrect={(payload) =>
+              submit(async () =>
+                setMatch(await correctMatch(match.id, payload)),
+              )
+            }
+          />
+        </>
+      )}
+      {['abandoned', 'cancelled', 'walkover'].includes(match.status) && (
         <p className="mt-3 text-muted">
           This match is {match.status}
           {match.status_reason ? `: ${match.status_reason}` : '.'}
@@ -139,7 +203,25 @@ export function MatchControl({ match, setMatch, onError }) {
           }
           busy={busy}
           onCancel={() => setDialogAction(null)}
-          onConfirm={handleConfirmReason}
+          onConfirm={(reason) =>
+            submit(async () => {
+              setMatch(await changeMatchStatus(match.id, dialogAction, reason));
+              setDialogAction(null);
+            })
+          }
+        />
+      )}
+      {walkoverOpen && (
+        <WalkoverDialog
+          match={match}
+          busy={busy}
+          onCancel={() => setWalkoverOpen(false)}
+          onConfirm={(winnerId, reason) =>
+            submit(async () => {
+              setMatch(await walkoverMatch(match.id, winnerId, reason));
+              setWalkoverOpen(false);
+            })
+          }
         />
       )}
     </section>

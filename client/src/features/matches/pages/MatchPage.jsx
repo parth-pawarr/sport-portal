@@ -91,6 +91,23 @@ export function MatchPage() {
                 Reason: {match.status_reason}
               </p>
             )}
+            {match.winner_team_id && (
+              <p className="mt-2 text-sm font-semibold text-lime">
+                Winner:{' '}
+                {String(match.winner_team_id) === String(match.home_team?.id)
+                  ? match.home_team?.name
+                  : match.away_team?.name}
+                {match.decided_by
+                  ? ` (${match.decided_by.replaceAll('_', ' ')})`
+                  : ''}
+              </p>
+            )}
+            {match.next_match_id && (
+              <p className="mt-1 text-xs text-white/75">
+                Winner advances to Match #{match.next_match_id} (
+                {match.next_slot} slot)
+              </p>
+            )}
           </section>
           {error && (
             <p role="alert" className="mt-3 text-red-700">
