@@ -38,12 +38,9 @@ export function PublicLayout({ children }) {
             <NavLink to="/tournaments" className="min-h-11 content-center">
               Tournaments
             </NavLink>
-            <span
-              aria-label="Live scores, Phase 2"
-              className="min-h-11 content-center text-muted-dark"
-            >
+            <NavLink to="/live" className="min-h-11 content-center">
               Live scores
-            </span>
+            </NavLink>
             <span
               aria-label="Standings, Phase 2"
               className="min-h-11 content-center text-muted-dark"

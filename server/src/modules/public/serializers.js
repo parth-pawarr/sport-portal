@@ -68,10 +68,43 @@ function fixture(row) {
   };
 }
 
+function publicMatch(row) {
+  const value = row.get({ plain: true });
+  return {
+    id: value.id,
+    tournament_id: value.tournament_id,
+    tournament_name: value.tournament?.name ?? null,
+    sport: value.tournament?.sport?.name ?? null,
+    sport_type: value.tournament?.sport?.scoring_type ?? null,
+    stage: value.stage,
+    round: value.round,
+    group_label: value.group_label,
+    match_no: value.match_no,
+    home_team: value.teamA
+      ? { id: value.teamA.id, name: value.teamA.name }
+      : null,
+    away_team: value.teamB
+      ? { id: value.teamB.id, name: value.teamB.name }
+      : null,
+    venue: value.venue ? { name: value.venue.name } : null,
+    scheduled_at: value.scheduled_at,
+    started_at: value.started_at,
+    ended_at: value.ended_at,
+    status: value.status,
+    status_reason: value.status_reason,
+    score_a: value.score_a,
+    score_b: value.score_b,
+    score_detail: value.score_detail,
+    is_bye: value.is_bye,
+    version: value.version,
+  };
+}
+
 module.exports = {
   tournamentSummary,
   tournamentDetail,
   teamDetail,
   venue,
   fixture,
+  publicMatch,
 };

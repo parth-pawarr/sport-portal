@@ -12,3 +12,9 @@ export async function getPublicTeam(id) {
 export async function listPublicVenues() {
   return (await http.get('/public/venues')).data.items;
 }
+export async function listPublicLiveMatches() {
+  return (await http.get('/public/matches/live')).data.items;
+}
+export async function getPublicMatch(id) {
+  return (await http.get(`/public/matches/${id}`)).data.match;
+}
