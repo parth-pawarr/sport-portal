@@ -229,3 +229,14 @@ are `403 FORBIDDEN`. Resource errors use the module-specific codes shown here.
 | GET `/api/v1/public/tournaments/:id`                | Anyone, same public limit         | None                                                    | `{tournament}` with public rules, team names and venue names | `404 PUBLIC_RESOURCE_NOT_FOUND`; `429 PUBLIC_RATE_LIMITED`                                |
 | GET `/api/v1/public/teams/:id`                      | Anyone, same public limit         | None                                                    | `{team}` with sport and member names only                    | `404 PUBLIC_RESOURCE_NOT_FOUND`; `429 PUBLIC_RATE_LIMITED`                                |
 | GET `/api/v1/public/venues`                         | Anyone, same public limit         | None                                                    | `{items:[{id,name,type,location}]}`                          | `429 PUBLIC_RATE_LIMITED`                                                                 |
+## Match management
+
+All match routes validate path and body parameters with Zod. Every write route requires `admin` or `coordinator` role (default deny); `GET` requires any authenticated active role and hides draft tournament matches from players and viewers (`404 MATCH_NOT_FOUND`).
+
+| Method | Endpoint | Access | Request | Response / Notes |
+| --- | --- | --- | --- | --- |
+| GET | `/api/v1/matches/:matchId` | Any active role | None | `{ match }` with team names, venue, status, summary score, `score_detail`, `version`, timestamps, `status_reason`, `sport_type` |
+| POST | `/api/v1/matches/:matchId/start` | Admin, Coordinator | `{}` | Transitions `scheduled → live`, sets `started_at`, increments `version`, writes `audit_log`. Rejects bye (`422 MATCH_IS_BYE`), unknown teams (`422 MATCH_TEAMS_UNKNOWN`), invalid state (`409 INVALID_TRANSITION`). |
+| PATCH | `/api/v1/matches/:matchId/score` | Admin, Coordinator | `{ score_detail, expected_version }` | Live matches only (`409 INVALID_TRANSITION`). Validates via sport scoring module (`400 INVALID_SCORE`). Conditional update with optimistic concurrency; stale version returns `409 VERSION_CONFLICT` with `fields.current_match`. Writes `audit_log`. |
+| POST | `/api/v1/matches/:matchId/abandon` | Admin, Coordinator | `{ reason }` (3–500 chars) | Transitions `live → abandoned`, sets `ended_at` and `status_reason`, increments `version`, writes `audit_log`. |
+| POST | `/api/v1/matches/:matchId/cancel` | Admin, Coordinator | `{ reason }` (3–500 chars) | Transitions `scheduled → cancelled`, sets `status_reason`, increments `version`, writes `audit_log`. |

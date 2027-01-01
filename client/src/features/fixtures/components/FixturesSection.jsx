@@ -93,6 +93,7 @@ export function FixturesSection({ tournament, canManage }) {
         <div className="mt-4">
           <FixturesList
             matches={matches}
+            canOpenMatch
             canEditSchedule={canManage}
             onEditSchedule={setEditingMatch}
           />
