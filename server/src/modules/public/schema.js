@@ -30,5 +30,7 @@ module.exports = {
   detailSchema: detail(),
   teamSchema: detail(),
   fixturesSchema: detail(),
+  matchSchema: detail(),
+  liveMatchesSchema: venues,
   venuesSchema: venues,
 };

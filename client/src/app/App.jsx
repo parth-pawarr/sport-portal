@@ -18,6 +18,8 @@ import {
 } from '../features/teams/pages/TeamDetailRoute.jsx';
 import { PublicLayout } from '../features/public/PublicLayout.jsx';
 import { PublicHomePage } from '../features/public/PublicHomePage.jsx';
+import { PublicLiveMatchesPage } from '../features/public/PublicLiveMatchesPage.jsx';
+import { PublicLiveMatchDetailPage } from '../features/public/PublicLiveMatchDetailPage.jsx';
 import { AppLayout } from '../layouts/AppLayout.jsx';
 import { MatchPage } from '../features/matches/pages/MatchPage.jsx';
 
@@ -64,6 +66,11 @@ export default function App() {
             />
             <Route path="/teams/:id" element={<TeamDetailRoute />} />
             <Route path="/venues" element={<VenuesRoute />} />
+            <Route path="/live" element={<PublicLiveMatchesPage />} />
+            <Route
+              path="/matches/:id/live"
+              element={<PublicLiveMatchDetailPage />}
+            />
           </Route>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />

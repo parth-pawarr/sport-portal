@@ -39,6 +39,12 @@ function createPublicRouter() {
   );
   router.get('/teams/:id', validate(schema.teamSchema), controller.getTeam);
   router.get('/venues', validate(schema.venuesSchema), controller.listVenues);
+  router.get(
+    '/matches/live',
+    validate(schema.liveMatchesSchema),
+    controller.listLiveMatches,
+  );
+  router.get('/matches/:id', validate(schema.matchSchema), controller.getMatch);
   return router;
 }
 
