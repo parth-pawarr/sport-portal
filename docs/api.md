@@ -15,7 +15,9 @@ IP per 15 minutes. Every response uses a public field whitelist.
 | GET    | `/api/v1/public/teams/:id`       | Read a team only when entered in a visible tournament; includes member names only                                                                             |
 | GET    | `/api/v1/public/venues`          | List venue name, type and location                                                                                                                            |
 | GET    | `/api/v1/public/matches/live`    | List currently `live` matches in visible tournaments (`Cache-Control: no-store`, public fields only)                                                          |
-| GET    | `/api/v1/public/matches/:id`     | Read a single match in a visible tournament with sport-specific `score_detail` (`Cache-Control: no-store`)                                                    |
+| GET    | `/api/v1/public/tournaments/:id/standings` | Read ranked standings for a visible tournament |
+| GET    | `/api/v1/tournaments/:id/standings`        | Authenticated; read ranked standings (hides draft tournaments from non-staff) |
+| POST   | `/api/v1/tournaments/:id/standings/recalculate` | Admin, Coordinator; recompute standings from completed/walkover matches |
 
 Responses omit account, contact and enrollment data. `429 PUBLIC_RATE_LIMITED`
 is returned after the public request threshold.
