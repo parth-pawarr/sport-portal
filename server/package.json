@@ -7,6 +7,7 @@
   },
   "type": "commonjs",
   "scripts": {
+    "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "test": "node --env-file-if-exists=.env ./node_modules/vitest/vitest.mjs run --no-file-parallelism",
     "lint": "eslint .",
