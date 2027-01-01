@@ -15,6 +15,7 @@ const { createStandingsRouter } = require('./modules/standings/routes');
 const { createAnalyticsRouter } = require('./modules/analytics/routes');
 const { createAnnouncementsRouter } = require('./modules/announcements/routes');
 const { createCertificatesRouter } = require('./modules/certificates/routes');
+const { createReportsRouter } = require('./modules/reports/routes');
 const { createMatchesRouter } = require('./modules/matches/routes');
 const { createPublicRouter } = require('./modules/public/routes');
 
@@ -47,6 +48,7 @@ function createApp(env = process.env) {
   app.use('/api/v1/analytics', createAnalyticsRouter());
   app.use('/api/v1/announcements', createAnnouncementsRouter());
   app.use('/api/v1/certificates', createCertificatesRouter());
+  app.use('/api/v1/reports', createReportsRouter());
   app.use('/api/v1/public', createPublicRouter());
   app.use(errorHandler);
   return app;
