@@ -1,8 +1,10 @@
 # K.K. Wagh Sports Portal
 
 React 18 client and Express 4 API for institute sports administration. The API
-uses Sequelize 6 and MySQL 9.7. This repository contains Phase 1 only; fixtures,
-live scoring and standings are planned for Phase 2.
+uses Sequelize 6 and MySQL 9.7. All Phase 1–3 modules (auth, players, sports,
+teams, venues, tournaments, fixtures, scheduling, live match scoring, standings,
+analytics, announcements, PDF certificates, PDF/Excel reports, and backup/restore)
+are implemented.
 
 ## Requirements
 
