@@ -1,5 +1,6 @@
 const service = require('./service');
 const matchService = require('./matchService');
+const standingsService = require('../standings/service');
 
 const route = (handler) => (req, res, next) =>
   Promise.resolve(handler(req, res)).catch(next);
@@ -34,9 +35,18 @@ const getMatch = route(async (req, res) => {
   });
 });
 
+const getStandings = route(async (req, res) =>
+  res.json({
+    standings: await standingsService.list(req.validated.params.id, {
+      role: 'viewer',
+    }),
+  }),
+);
+
 module.exports = {
   getFixtures,
   getMatch,
+  getStandings,
   getTeam,
   getTournament,
   listLiveMatches,

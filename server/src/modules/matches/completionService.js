@@ -3,6 +3,7 @@ const { AppError } = require('../../middleware/AppError');
 const { transition } = require('./stateMachine');
 const { advanceWinner, updateDownstreamWinner } = require('./advancement');
 const { resolveResult, summarizeScore } = require('./resultResolver');
+const standingsService = require('../standings/service');
 const data = require('./data');
 
 async function complete(id, body, userId) {
@@ -56,6 +57,7 @@ async function complete(id, body, userId) {
       { transaction },
     );
     await advanceWinner(match, result.winner_team_id, transaction);
+    await standingsService.recalculate(match.tournament_id, transaction);
     await data.audit(
       userId,
       'match.complete',
@@ -114,6 +116,7 @@ async function walkover(id, body, userId) {
       { transaction },
     );
     await advanceWinner(match, body.winner_team_id, transaction);
+    await standingsService.recalculate(match.tournament_id, transaction);
     await data.audit(
       userId,
       'match.walkover',
@@ -177,6 +180,7 @@ async function correct(id, body, userId) {
       },
       { transaction },
     );
+    await standingsService.recalculate(match.tournament_id, transaction);
     await data.audit(
       userId,
       'match.correct',

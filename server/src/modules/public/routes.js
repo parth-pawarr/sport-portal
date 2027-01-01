@@ -33,6 +33,11 @@ function createPublicRouter() {
     controller.getFixtures,
   );
   router.get(
+    '/tournaments/:id/standings',
+    validate(schema.detailSchema),
+    controller.getStandings,
+  );
+  router.get(
     '/tournaments/:id',
     validate(schema.detailSchema),
     controller.getTournament,
