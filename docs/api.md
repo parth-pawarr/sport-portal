@@ -28,6 +28,9 @@ IP per 15 minutes. Every response uses a public field whitelist.
 | GET    | `/api/v1/announcements/notifications/me`   | Any active role; list own notifications |
 | PATCH  | `/api/v1/announcements/notifications/:id/read` | Owner; mark notification as read |
 | GET    | `/api/v1/announcements/email-log`          | Admin; inspect email delivery log |
+| GET    | `/api/v1/certificates`                     | Admin (all) or Player (own); list issued certificates |
+| POST   | `/api/v1/certificates`                     | Admin; issue unique numbered certificate (`participant`, `winner`, `runner_up`, `outstanding`) |
+| GET    | `/api/v1/certificates/:id/pdf`             | Admin or owning Player; download PDF certificate |
 
 Responses omit account, contact and enrollment data. `429 PUBLIC_RATE_LIMITED`
 is returned after the public request threshold.
