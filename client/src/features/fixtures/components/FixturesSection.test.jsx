@@ -1,5 +1,6 @@
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FixturesSection } from './FixturesSection.jsx';
 import { generateFixtures, listFixtures } from '../api.js';
@@ -24,7 +25,9 @@ const tournament = {
 const render = async (canManage = true) => {
   await act(async () =>
     root.render(
-      <FixturesSection tournament={tournament} canManage={canManage} />,
+      <MemoryRouter>
+        <FixturesSection tournament={tournament} canManage={canManage} />
+      </MemoryRouter>,
     ),
   );
   await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));

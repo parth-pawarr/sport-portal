@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { EmptyState } from '../../../components/ui/EmptyState.jsx';
 import { StatusPill } from '../../../components/ui/StatusPill.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
@@ -33,6 +34,7 @@ export function FixturesList({
   matches,
   canEditSchedule = false,
   onEditSchedule,
+  canOpenMatch = false,
 }) {
   if (!matches.length) return <EmptyState title="No fixtures yet" />;
   return (
@@ -46,9 +48,18 @@ export function FixturesList({
                 key={match.id ?? match.match_number ?? match.match_no}
                 className="flex flex-wrap items-center gap-3 p-3"
               >
-                <span className="text-sm text-muted">
-                  M{match.match_number ?? match.match_no}
-                </span>
+                {canOpenMatch && match.id ? (
+                  <Link
+                    className="text-sm font-semibold text-navy underline"
+                    to={`/matches/${match.id}`}
+                  >
+                    M{match.match_number ?? match.match_no}
+                  </Link>
+                ) : (
+                  <span className="text-sm text-muted">
+                    M{match.match_number ?? match.match_no}
+                  </span>
+                )}
                 <span className="flex-1">
                   {slotName(match, 'home')} vs {slotName(match, 'away')}
                 </span>

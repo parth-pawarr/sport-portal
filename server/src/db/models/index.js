@@ -29,6 +29,7 @@ Match.belongsTo(Tournament, { foreignKey: 'tournament_id', as: 'tournament' });
 Match.belongsTo(Team, { foreignKey: 'team_a_id', as: 'teamA' });
 Match.belongsTo(Team, { foreignKey: 'team_b_id', as: 'teamB' });
 Match.belongsTo(Venue, { foreignKey: 'venue_id', as: 'venue' });
+Match.belongsTo(User, { foreignKey: 'updated_by', as: 'updatedBy' });
 User.hasOne(Player, { foreignKey: 'user_id', as: 'player' });
 Player.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
 Player.belongsToMany(Sport, {
