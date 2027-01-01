@@ -22,6 +22,7 @@ import { PublicLiveMatchesPage } from '../features/public/PublicLiveMatchesPage.
 import { PublicLiveMatchDetailPage } from '../features/public/PublicLiveMatchDetailPage.jsx';
 import { AppLayout } from '../layouts/AppLayout.jsx';
 import { MatchPage } from '../features/matches/pages/MatchPage.jsx';
+import { AnalyticsPage } from '../features/analytics/AnalyticsPage.jsx';
 
 function RoleAwareLayout({ children }) {
   const { user } = useAuth();
@@ -131,6 +132,10 @@ export default function App() {
               ['admin', 'coordinator', 'player', 'viewer'],
               <MatchPage />,
             )}
+          />
+          <Route
+            path="/analytics"
+            element={appPage(['player'], <AnalyticsPage />)}
           />
           <Route
             path="/tournaments/:id/edit"
