@@ -31,6 +31,7 @@ IP per 15 minutes. Every response uses a public field whitelist.
 | GET    | `/api/v1/certificates`                     | Admin (all) or Player (own); list issued certificates |
 | POST   | `/api/v1/certificates`                     | Admin; issue unique numbered certificate (`participant`, `winner`, `runner_up`, `outstanding`) |
 | GET    | `/api/v1/certificates/:id/pdf`             | Admin or owning Player; download PDF certificate |
+| GET    | `/api/v1/reports/:type`                    | Admin; export `tournaments`, `matches`, `players`, or `teams` as `json`, `pdf`, or `xlsx` |
 
 Responses omit account, contact and enrollment data. `429 PUBLIC_RATE_LIMITED`
 is returned after the public request threshold.

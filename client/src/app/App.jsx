@@ -25,6 +25,7 @@ import { MatchPage } from '../features/matches/pages/MatchPage.jsx';
 import { AnalyticsPage } from '../features/analytics/AnalyticsPage.jsx';
 import { AnnouncementsPage } from '../features/announcements/AnnouncementsPage.jsx';
 import { CertificatesPage } from '../features/certificates/CertificatesPage.jsx';
+import { ReportsPage } from '../features/reports/ReportsPage.jsx';
 
 function RoleAwareLayout({ children }) {
   const { user } = useAuth();
@@ -149,6 +150,10 @@ export default function App() {
           <Route
             path="/certificates"
             element={appPage(['admin', 'player'], <CertificatesPage />)}
+          />
+          <Route
+            path="/reports"
+            element={appPage(['admin'], <ReportsPage />)}
           />
           <Route
             path="/tournaments/:id/edit"
