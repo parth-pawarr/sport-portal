@@ -18,6 +18,11 @@ IP per 15 minutes. Every response uses a public field whitelist.
 | GET    | `/api/v1/public/tournaments/:id/standings` | Read ranked standings for a visible tournament |
 | GET    | `/api/v1/tournaments/:id/standings`        | Authenticated; read ranked standings (hides draft tournaments from non-staff) |
 | POST   | `/api/v1/tournaments/:id/standings/recalculate` | Admin, Coordinator; recompute standings from completed/walkover matches |
+| GET    | `/api/v1/analytics/me`                     | Player; read own aggregated stats and achievements |
+| GET    | `/api/v1/analytics/players/:playerId`      | Any active role; read player stats and achievements |
+| GET    | `/api/v1/analytics/tournaments/:tournamentId` | Any active role; read tournament match counts and achievements |
+| POST   | `/api/v1/analytics/matches/:matchId/stats` | Admin, Coordinator; record/update player match stats (`live`/`completed`) |
+| POST   | `/api/v1/analytics/achievements`           | Admin, Coordinator; award achievement to a player |
 
 Responses omit account, contact and enrollment data. `429 PUBLIC_RATE_LIMITED`
 is returned after the public request threshold.

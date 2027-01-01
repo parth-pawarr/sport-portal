@@ -12,6 +12,8 @@ const { defineTournamentVenue } = require('./tournamentVenue');
 const { defineMatch } = require('./match');
 const { defineAuditLog } = require('./auditLog');
 const { defineStanding } = require('./standing');
+const { definePlayerMatchStat } = require('./playerMatchStat');
+const { defineAchievement } = require('./achievement');
 
 const sequelize = createDatabase();
 const User = defineUser(sequelize);
@@ -32,6 +34,15 @@ Standing.belongsTo(Tournament, {
   as: 'tournament',
 });
 Standing.belongsTo(Team, { foreignKey: 'team_id', as: 'team' });
+const PlayerMatchStat = definePlayerMatchStat(sequelize);
+const Achievement = defineAchievement(sequelize);
+PlayerMatchStat.belongsTo(Match, { foreignKey: 'match_id', as: 'match' });
+PlayerMatchStat.belongsTo(Player, { foreignKey: 'player_id', as: 'player' });
+Achievement.belongsTo(Player, { foreignKey: 'player_id', as: 'player' });
+Achievement.belongsTo(Tournament, {
+  foreignKey: 'tournament_id',
+  as: 'tournament',
+});
 Match.belongsTo(Tournament, { foreignKey: 'tournament_id', as: 'tournament' });
 Match.belongsTo(Team, { foreignKey: 'team_a_id', as: 'teamA' });
 Match.belongsTo(Team, { foreignKey: 'team_b_id', as: 'teamB' });
@@ -107,4 +118,6 @@ module.exports = {
   Match,
   AuditLog,
   Standing,
+  PlayerMatchStat,
+  Achievement,
 };
