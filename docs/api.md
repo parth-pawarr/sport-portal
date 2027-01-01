@@ -23,6 +23,11 @@ IP per 15 minutes. Every response uses a public field whitelist.
 | GET    | `/api/v1/analytics/tournaments/:tournamentId` | Any active role; read tournament match counts and achievements |
 | POST   | `/api/v1/analytics/matches/:matchId/stats` | Admin, Coordinator; record/update player match stats (`live`/`completed`) |
 | POST   | `/api/v1/analytics/achievements`           | Admin, Coordinator; award achievement to a player |
+| GET    | `/api/v1/announcements`                    | Any active role; list announcements (optional `tournament_id`, `limit`) |
+| POST   | `/api/v1/announcements`                    | Admin, Coordinator; create announcement, notify recipients, attempt email |
+| GET    | `/api/v1/announcements/notifications/me`   | Any active role; list own notifications |
+| PATCH  | `/api/v1/announcements/notifications/:id/read` | Owner; mark notification as read |
+| GET    | `/api/v1/announcements/email-log`          | Admin; inspect email delivery log |
 
 Responses omit account, contact and enrollment data. `429 PUBLIC_RATE_LIMITED`
 is returned after the public request threshold.
