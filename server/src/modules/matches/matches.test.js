@@ -126,6 +126,9 @@ describe('match lifecycle API', () => {
         'id',
         'is_bye',
         'match_no',
+        'next_match_id',
+        'next_slot',
+        'result_type',
         'round',
         'scheduled_at',
         'score_a',
@@ -139,6 +142,7 @@ describe('match lifecycle API', () => {
         'tournament_id',
         'venue',
         'version',
+        'winner_team_id',
       ].sort(),
     );
     const canceled = await request(app())
